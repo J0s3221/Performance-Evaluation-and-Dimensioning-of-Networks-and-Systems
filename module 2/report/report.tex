@@ -11,6 +11,7 @@
 \usepackage[dvipsnames]{xcolor}
 \usepackage[most]{tcolorbox}
 \usepackage{array} % Column alignment in tables
+\usepackage{eurosym} % Euro symbol
 \usepackage{float}
 
 
@@ -164,7 +165,7 @@
 % ======================================================================
 \section{Introduction}
 
-This report presents the solutions to the exercises of Laboratory~2 of the Performance Evaluation and Dimensioning of Networks and Systems (DDRS) course, whose aim is to study discrete-time Markov chains (DTMCs), continuous-time Markov chains (CTMCs), queuing systems, and their applications. The exercises are organized in the same blocks as the laboratory guide: discrete-time Markov chains (Section~\ref{sec:A}), DTMCs and CTMCs (Section~\ref{sec:B}), queuing systems (Section~\ref{sec:C}), workloads (Section~\ref{sec:D}), and server farms (Section~\ref{sec:E}).
+This report presents the solutions to the exercises of Laboratory~2 of the Performance Evaluation and Dimensioning of Networks and Systems (DDRS) course, whose aim is to study discrete-time Markov chains (DTMCs), continuous-time Markov chains (CTMCs), queuing systems, and their applications. The exercises are organized in the same blocks as the laboratory guide: discrete-time Markov chains (Section~\ref{sec:A}), DTMCs and CTMCs (Section~\ref{sec:B}), queuing systems (Section~\ref{sec:C}), workloads (Section~\ref{sec:D}), server farms (Section~\ref{sec:E}), packet switched networks (Section~\ref{sec:F}), and circuit switched networks (Section~\ref{sec:G}).
 
 Each exercise follows the objective--approach--results--conclusion structure used in the Laboratory~1 report. The analytical results are computed in R and compared with discrete-event simulation; following the work guidelines, simulation results are presented with 95\% confidence intervals.
 
@@ -1334,6 +1335,213 @@ the delay, by 21\% with fixed routing and by 7--9\% after bifurcation: when the
 traffic is better balanced, the link loads are lower and the flows are more
 mixed, so the approximation becomes more accurate, as found in Exercise~12.
 
+\section{G. Circuit switched networks}\label{sec:G}
+
+\subsection{Exercise 14: Dimensioning a circuit switched network}
+
+\textbf{Objective:} For the network of Figure~\ref{fig:cnet}, with three call
+flows of offered load $\rho=0.5$~Erlang each (flow 1 from node 1 to node 2,
+flow 2 from node 2 to node 3 and flow 3 from node 1 to node 3), each call
+using one 64~kb/s circuit, (a) find the routes and link capacities that
+minimize the total cost with a blocking probability below 1\% for every flow,
+(b) confirm the solution by simulation with \texttt{cnet.R}, and (c) compare it
+with the product bound.
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[node distance=3cm, every node/.style={font=\small},
+        nd/.style={circle, draw, thick, minimum size=7mm}]
+        \node[nd] (n1) at (0,0) {1};
+        \node[nd] (n2) at (4,0) {2};
+        \node[nd] (n3) at (8,0) {3};
+        \node[nd] (n4) at (3,-2.5) {4};
+        \draw[thick] (n1) -- node[above] {$\ell_1$: 500\,\euro} (n2);
+        \draw[thick] (n2) -- node[above] {$\ell_2$: 500\,\euro} (n3);
+        \draw[thick] (n1) -- node[below left] {$\ell_3$: 100\,\euro} (n4);
+        \draw[thick] (n2) -- node[right] {$\ell_4$: 1000\,\euro} (n4);
+        \draw[thick] (n4) -- node[below right] {$\ell_5$: 100\,\euro} (n3);
+    \end{tikzpicture}
+    \caption{Circuit switched network, with the link numbering used in the scripts and the cost per circuit of each link.}
+    \label{fig:cnet}
+\end{figure}
+
+\textbf{Theory:} A link with $C$ circuits offered a Poisson load of $\rho$
+Erlang is an M/M/C/C system, whose blocking probability is given by the
+Erlang B formula (\texttt{erlB.R}):
+\[
+E(\rho,C)=\frac{\rho^C/C!}{\sum_{i=0}^{C}\rho^i/i!}.
+\]
+A call is accepted only if there is a free circuit on every link of its route.
+The two scripts approximate the blocking probability of flow $r$ in the same
+way, $L_r=1-\prod_{j\in r}(1-B_j)$, assuming that the links block
+independently, but they compute the link blocking $B_j$ differently:
+\begin{itemize}
+    \item \textbf{Reduced load approximation} (\texttt{reducload\_cost.R}): a
+    flow only offers to link $j$ the calls that are not blocked on the other
+    links of its route, so the load of link $j$ is
+    $\nu_j=\sum_{r\ni j}\rho_r\prod_{i\in r,\,i\neq j}(1-B_i)$ and
+    $B_j=E(\nu_j,C_j)$. Since $\nu_j$ depends on the other $B_i$, the system
+    is solved by repeated substitutions until the $B_j$ change by less than
+    $10^{-5}$.
+    \item \textbf{Product bound} (\texttt{prodbound.R}): each link is offered
+    the full load of the flows that cross it, $B_j=E(\sum_{r\ni j}\rho_r,C_j)$.
+    The resulting $L_r$ is an upper bound of the exact blocking probability.
+\end{itemize}
+The design uses the fact that the Erlang B formula has economies of scale: one
+link of load 1 needs 5 circuits for $E<1\%$ ($E(1,5)=0.31\%$), while two links
+of load 0.5 need 4 circuits each ($E(0.5,4)=0.16\%$, but $E(0.5,3)=1.3\%$).
+Note that the scripts report a blocking of 1 for links with no capacity; this
+has no effect, since no flow uses them.
+
+\subsubsection{(a) Minimum-cost solution}
+
+\textbf{Approach:} As required by the guide, the solution was found by trial
+and error with the script \texttt{reducload\_cost.R}, using the link blocking
+probabilities to decide which capacities to change. Only the inputs of the script were changed:
+the capacities (\texttt{LinkCapacities}) and the routes (\texttt{Flows}). Our script \texttt{E14\_run.R} runs the course
+script, unchanged, for each step (Table~\ref{tab:cnet-steps}).
+
+\begin{table}[H]
+    \centering \small \setlength{\tabcolsep}{4pt}
+    \caption{Trial-and-error search with the reduced load approximation (routes as node sequences; capacities in circuits for $\ell_1,\dots,\ell_5$).}
+    \label{tab:cnet-steps}
+    \begin{tabular}{c|ccc|c|c|ccc|c}
+        & \multicolumn{3}{c|}{Routes} & Capacities & Cost & \multicolumn{3}{c|}{Flow blocking (\%)} & \\
+        Step & Flow 1 & Flow 2 & Flow 3 & $\ell_1\ell_2\ell_3\ell_4\ell_5$ & (\euro) & 1 & 2 & 3 & $<1\%$? \\
+        \hline
+        1 & 1-2 & 2-3   & 1-2-3 & 2\,2\,0\,0\,0 & 2000 & 17.8 & 17.8 & 32.5 & no \\
+        2 & 1-2 & 2-3   & 1-2-3 & 5\,5\,0\,0\,0 & 5000 & 0.30 & 0.30 & 0.61 & yes \\
+        3 & 1-2 & 2-3   & 1-4-3 & 4\,4\,4\,0\,4 & 4800 & 0.16 & 0.16 & 0.31 & yes \\
+        4 & 1-2 & 2-1-4-3 & 1-4-3 & 5\,0\,5\,0\,5 & \textbf{3500} & 0.30 & 0.90 & 0.60 & yes \\
+        5 & 1-2 & 2-1-4-3 & 1-4-3 & 5\,0\,4\,0\,5 & 3400 & 0.30 & 2.09 & 1.80 & no \\
+        6 & 1-2 & 2-1-4-3 & 1-4-3 & 4\,0\,5\,0\,5 & 3000 & 1.52 & 2.10 & 0.59 & no \\
+    \end{tabular}
+\end{table}
+
+\textbf{Results:} Step 1 is the default configuration of the script, with every
+flow on the links between nodes 1, 2 and 3; its blocking is far above 1\%. In
+step 2 the capacities were increased until the links 1-2 and 2-3, each with a
+load of 1, had a blocking of 0.3\%, at a cost of 5000~\euro. Since links 1-4 and
+4-3 are five times cheaper, flow 3 was then moved to route 1-4-3 (step 3, 4800~\euro).
+Flows 1 and 2 must reach node 2, which is only possible through an expensive
+link (1-2, 2-3 or 2-4). In step 4, flow 2 uses the same expensive link as flow 1
+(1-2) and then the cheap route 1-4-3, so a single expensive link with 5 circuits
+replaces two links with 4 circuits each. This solution costs 3500~\euro, and all
+flows have a blocking below 1\%, with flow 2, which crosses three links, being
+the closest to the limit (0.90\%). Steps 5 and 6 show that removing one circuit
+from any link breaks the 1\% target, since the link blocking jumps from 0.3\% to
+1.5\%. The optimal solution is therefore:
+\begin{itemize}
+    \item \textbf{Routes:} flow 1: 1-2; flow 2: 2-1-4-3; flow 3: 1-4-3.
+    \item \textbf{Capacities:} 5 circuits (320~kb/s) on links 1-2, 1-4 and 4-3,
+    and no capacity on links 2-3 and 2-4.
+    \item \textbf{Cost:} $5\times500+5\times100+5\times100=3500$~\euro, 27\%
+    less than the solution with flow 3 on 1-4-3 and direct routes for flows 1 and 2.
+\end{itemize}
+By symmetry, the solution with flow 1 on 1-4-3-2, flow 2 on 2-3 and 5 circuits on
+links 2-3, 1-4 and 4-3 has the same cost. To make sure that no cheaper solution
+was missed, the script \texttt{E14\_search.R} evaluates every combination of
+loop-free routes and link capacities with the same reduced load algorithm, and
+confirms that 3500~\euro{} is the minimum cost.
+
+\subsubsection{(b) Simulation}
+
+\textbf{Approach:} The optimal solution was simulated with the course simulator
+\texttt{cnet.R}, which generates Poisson call arrivals with exponential
+durations and accepts a call only if there is a free circuit on every link of
+its route. Only the scenario in \texttt{parameters.R} was defined; its contents
+were:
+
+\begin{configbox}
+parameters = function() {
+  LinkCapacities<<-c(5,0,5,0,5)   # circuits on links 1-2, 2-3, 1-4, 2-4, 4-3
+  Flows<<-list(list(duration=1,rate=0.5,bwd=1,route=c(1)),       # flow 1: 1-2
+               list(duration=1,rate=0.5,bwd=1,route=c(1,3,5)),   # flow 2: 2-1-4-3
+               list(duration=1,rate=0.5,bwd=1,route=c(3,5)))     # flow 3: 1-4-3
+  endTime<<-100000*(1/0.5)
+}
+\end{configbox}
+
+Each flow has a mean call duration of 1 and an arrival rate of 0.5 calls per
+time unit, so its offered load is $0.5\times1=0.5$~Erlang, and each call uses
+one circuit (\texttt{bwd=1}). The simulation time is $2\times10^5$ mean call
+durations, so each run generates about $10^5$ calls per flow. This is ten
+times the default of the script: with blocking probabilities below 1\%, the
+default would give only a few tens of blocked calls per flow, which is too few
+for a precise estimate. Our script \texttt{E14\_sim.R} runs the simulator
+unchanged with this scenario in 20 independent runs (seeds 1 to 20), and the
+95\% Student-$t$ confidence intervals were computed from the 20 run estimates.
+
+\begin{table}[H]
+    \centering
+    \caption{Flow blocking probabilities (\%) of the optimal solution (simulation: mean of 20 runs $\pm$ 95\% CI half-width).}
+    \label{tab:cnet-sim}
+    \begin{tabular}{c|c|c|c}
+        Flow (route) & Reduced load & Simulation & Below 1\%? \\
+        \hline
+        1 (1-2)     & 0.303 & $0.290\pm0.007$ & yes \\
+        2 (2-1-4-3) & 0.903 & $0.557\pm0.011$ & yes \\
+        3 (1-4-3)   & 0.602 & $0.304\pm0.011$ & yes \\
+    \end{tabular}
+\end{table}
+
+\textbf{Results:} The simulation confirms that the solution meets the 1\% target
+for all flows. For flow 1, which crosses a single link, the two methods agree.
+For flows 2 and 3, however, the simulated blocking is much lower than the
+reduced load approximation: 0.56\% instead of 0.90\%, and 0.30\% instead of
+0.60\%, far outside the confidence intervals.
+
+\textbf{Which results are more trustworthy:} The simulation. It reproduces the
+operation of the network call by call, so its only error is the statistical
+one, which is quantified by the confidence intervals and here is about 2--4\%
+of the estimate. The reduced load approximation, on the other hand, assumes that
+the links block calls independently of each other. This assumption fails
+completely in this solution: links 1-4 and 4-3 are crossed by exactly the same
+flows (2 and 3), so they always carry the same calls and become full at the
+same time. The approximation counts this single blocking event twice, which
+doubles the blocking of flow 3 (two links that are in fact one, with
+$E(1,5)=0.31\%$) and overestimates that of flow 2. The approximation is more
+accurate in large networks, where each link carries a different mix of flows
+and the links are close to independent. Here its error is on the safe side,
+and it does not change the optimal solution: removing one circuit from any
+link would leave a link with 4 circuits and a load of about 1 Erlang, which
+alone blocks 1.5\% of the calls of the flows that cross it.
+
+\subsubsection{(c) Product bound}
+
+\begin{table}[H]
+    \centering
+    \caption{Flow blocking probabilities (\%) with the reduced load approximation, the product bound and simulation.}
+    \label{tab:cnet-pb}
+    \begin{tabular}{l|ccc|ccc}
+        & \multicolumn{3}{c|}{Optimal solution (step 4)} & \multicolumn{3}{c}{Script default (step 1)} \\
+        Method & Flow 1 & Flow 2 & Flow 3 & Flow 1 & Flow 2 & Flow 3 \\
+        \hline
+        Reduced load  & 0.303 & 0.903 & 0.602 & 17.84 & 17.84 & 32.49 \\
+        Product bound & 0.307 & 0.917 & 0.613 & 20.00 & 20.00 & 36.00 \\
+        Product bound vs.\ reduced load & $+1.2\%$ & $+1.6\%$ & $+1.8\%$ & $+12.1\%$ & $+12.1\%$ & $+10.8\%$ \\
+        \hline
+        Simulation    & 0.290 & 0.557 & 0.304 & -- & -- & -- \\
+    \end{tabular}
+\end{table}
+
+\textbf{Results and conclusion:} For the optimal solution, the product bound is
+only 1--2\% (relative) above the reduced load approximation
+(Table~\ref{tab:cnet-pb}). The product bound always gives higher values,
+because it offers each link the full load of its flows, while the reduced load
+approximation removes the calls blocked on the other links of the route. Here
+the links block only 0.3\% of the calls, so this reduction is very small and
+both methods practically coincide. In the default configuration of the
+script, where the blocking is high, the difference grows to 11--12\%. Compared
+with the simulation, the product bound has the same problem as the reduced load
+approximation, since it also multiplies the acceptance probabilities of the
+links as if they were independent: it overestimates the blocking of flows 2
+and 3 by a factor of 1.6 and 2. The three methods are therefore ordered as
+expected, product bound $\geq$ reduced load $\geq$ simulation, with the product
+bound being the most conservative. Since it is an upper bound of the exact
+blocking and is below 1\% for all flows, it also guarantees that the optimal
+solution meets the 1\% target.
+
 \section{Conclusion}
 
 The exercises of this laboratory show how Markov models and queuing theory can predict the performance of networks and systems, and how discrete-event simulation can confirm those predictions. In all cases where an exact model exists, the simulation estimates agree with the theory to within a few percent, and in most cases the theoretical value lies inside the confidence interval.
@@ -1343,6 +1551,8 @@ Discrete-time Markov chains extend independent Bernoulli models by capturing tem
 The queuing exercises show that steady-state performance measures only exist for $\rho<1$; for $\rho\ge1$, the measured delay simply grows with the length of the run. For a stable queue, delay depends not only on the load and the mean service time, but also on the variability of the service time: fixed packet sizes halve the M/M/1 queuing delay, while highly variable (mice--elephant) workloads increase it by more than an order of magnitude and make simulation estimates much less precise. Scheduling can redistribute this delay: strict priorities protect a high-priority flow without reducing the average delay, while giving priority to short jobs reduces the average delay by about 30\%.
 
 Finally, in a server farm, how jobs are assigned to servers matters as much as the capacity of the servers. Assigning jobs at random wastes capacity, because one server can be overloaded while another is idle. Using the state of the servers, as Join the Shortest Queue does, reduced the average delay by up to 45\%, with the largest gains at the highest loads. This is the principle behind the Least Connections and Least Time methods of load balancers such as NGINX.
+
+In circuit switched networks, the economies of scale of the Erlang B formula drive the design: sharing one expensive link between two flows, and sending the remaining traffic over cheap links, met the 1\% blocking target at 3500~\euro{}, 27\% less than the direct routes. The simulation confirmed the design, and showed that the reduced load approximation and the product bound can be quite conservative when links are crossed by the same flows, since they assume that links block independently.
 
 In packet switched networks, the Kleinrock approximation gives the delay of any network from simple M/M/1 formulas, but it ignores that a packet keeps its length from link to link. It is accurate at low and medium load and when many flows share the links, but it can overestimate the delay by more than 50\% for a single flow over tandem links at high load. Even so, it is a good basis for routing decisions: balancing the load by bifurcating the flows over several routes reduced the average network delay by about 19\%, and both the hand optimization and the gradient projection algorithm were confirmed by simulation.
 

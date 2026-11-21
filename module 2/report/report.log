@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.4.24)  21 NOV 2026 17:36
+This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.4.24)  21 NOV 2026 20:18
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
@@ -459,13 +459,16 @@ Package: array 2023/10/16 v2.5g Tabular extension package (FMi)
 \extratabsurround=\skip53
 \backup@length=\skip54
 \ar@cellbox=\box80
+) (/usr/share/texlive/texmf-dist/tex/latex/eurosym/eurosym.sty
+Package: eurosym 1998/08/06 v1.1 European currency symbol ``Euro''
+\@eurobox=\box81
 ) (/usr/share/texlive/texmf-dist/tex/latex/float/float.sty
 Package: float 2001/11/08 v1.3d Float enhancements (AL)
 \c@float@type=\count314
 \float@exts=\toks42
-\float@box=\box81
+\float@box=\box82
 \@float@everytoks=\toks43
-\@floatcapt=\box82
+\@floatcapt=\box83
 ) (/usr/share/texlive/texmf-dist/tex/latex/adjustbox/adjustbox.sty
 Package: adjustbox 2022/10/17 v1.3a Adjusting TeX boxes (trim, clip, ...)
  (/usr/share/texlive/texmf-dist/tex/latex/xkeyval/xkeyval.sty
@@ -482,7 +485,7 @@ Package: adjcalc 2012/05/16 v1.1 Provides advanced setlength with multiple back-
 Package: trimclip 2020/08/19 v1.2 Trim and clip general TeX material
  (/usr/share/texlive/texmf-dist/tex/latex/collectbox/collectbox.sty
 Package: collectbox 2022/10/17 v0.4c Collect macro arguments as boxes
-\collectedbox=\box83
+\collectedbox=\box84
 )
 \tc@llx=\dimen269
 \tc@lly=\dimen270
@@ -505,7 +508,7 @@ Package: ifoddpage 2022/10/18 v1.2 Conditionals for odd/even page detection
 \c@checkoddpage=\count316
 ) (/usr/share/texlive/texmf-dist/tex/latex/varwidth/varwidth.sty
 Package: varwidth 2009/03/30 ver 0.92;  Variable-width minipages
-\@vwid@box=\box84
+\@vwid@box=\box85
 \sift@deathcycles=\count317
 \@vwid@loff=\dimen281
 \@vwid@roff=\dimen282
@@ -678,20 +681,20 @@ Package: siunitx 2024-01-25 v3.3.10 A comprehensive (SI) units package
 \l__siunitx_number_group_size_int=\count342
 \l__siunitx_number_group_minimum_int=\count343
 \l__siunitx_angle_tmp_dim=\dimen299
-\l__siunitx_angle_marker_box=\box85
-\l__siunitx_angle_unit_box=\box86
+\l__siunitx_angle_marker_box=\box86
+\l__siunitx_angle_unit_box=\box87
 \l__siunitx_compound_count_int=\count344
  (/usr/share/texlive/texmf-dist/tex/latex/translations/translations.sty
 Package: translations 2022/02/05 v1.12 internationalization of LaTeX2e packages (CN)
 )
-\l__siunitx_table_tmp_box=\box87
+\l__siunitx_table_tmp_box=\box88
 \l__siunitx_table_tmp_dim=\dimen300
 \l__siunitx_table_column_width_dim=\dimen301
-\l__siunitx_table_integer_box=\box88
-\l__siunitx_table_decimal_box=\box89
-\l__siunitx_table_uncert_box=\box90
-\l__siunitx_table_before_box=\box91
-\l__siunitx_table_after_box=\box92
+\l__siunitx_table_integer_box=\box89
+\l__siunitx_table_decimal_box=\box90
+\l__siunitx_table_uncert_box=\box91
+\l__siunitx_table_before_box=\box92
+\l__siunitx_table_after_box=\box93
 \l__siunitx_table_before_dim=\dimen302
 \l__siunitx_table_carry_dim=\dimen303
 \l__siunitx_unit_tmp_int=\count345
@@ -705,7 +708,7 @@ Package caption Info: New subtype `subtable' on input line 238.
 \c@subtable=\count349
 ) (/usr/share/texlive/texmf-dist/tex/latex/titlesec/titlesec.sty
 Package: titlesec 2023/10/27 v2.16 Sectioning titles
-\ttl@box=\box93
+\ttl@box=\box94
 \beforetitleunit=\skip65
 \aftertitleunit=\skip66
 \ttl@plus=\dimen304
@@ -745,7 +748,7 @@ Package pgfplots: loading complementary utilities for your pgf version...
 \pgfdecorationsegmentamplitude=\dimen315
 \pgfdecorationsegmentlength=\dimen316
 )
-\tikz@lib@dec@box=\box94
+\tikz@lib@dec@box=\box95
 ) (/usr/share/texlive/texmf-dist/tex/generic/pgf/frontendlayer/tikz/libraries/tikzlibrarydecorations.pathmorphing.code.tex (/usr/share/texlive/texmf-dist/tex/generic/pgf/libraries/decorations/pgflibrarydecorations.pathmorphing.code.tex)) (/usr/share/texlive/texmf-dist/tex/generic/pgf/frontendlayer/tikz/libraries/tikzlibrarydecorations.pathreplacing.code.tex (/usr/share/texlive/texmf-dist/tex/generic/pgf/libraries/decorations/pgflibrarydecorations.pathreplacing.code.tex)) (/usr/share/texlive/texmf-dist/tex/generic/pgfplots/libs/tikzlibrarypgfplots.contourlua.code.tex)
 \pgfplots@numplots=\count356
 \pgfplots@xmin@reg=\dimen317
@@ -761,34 +764,34 @@ File: pgflibraryplotmarks.code.tex 2023-01-15 v3.1.10 (3.1.10)
 ))) (/usr/share/texlive/texmf-dist/tex/latex/l3backend/l3backend-pdftex.def
 File: l3backend-pdftex.def 2024-01-04 L3 backend support: PDF output (pdfTeX)
 \l__color_backend_stack_int=\count357
-\l__pdf_internal_box=\box95
+\l__pdf_internal_box=\box96
 ) (./report.aux)
 \openout1 = `report.aux'.
 
-LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 106.
-LaTeX Font Info:    ... okay on input line 106.
-LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 106.
-LaTeX Font Info:    ... okay on input line 106.
-LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 106.
-LaTeX Font Info:    ... okay on input line 106.
-LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 106.
-LaTeX Font Info:    ... okay on input line 106.
-LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 106.
-LaTeX Font Info:    ... okay on input line 106.
-LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 106.
-LaTeX Font Info:    ... okay on input line 106.
-LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 106.
-LaTeX Font Info:    ... okay on input line 106.
-LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 106.
-LaTeX Font Info:    ... okay on input line 106.
-LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 106.
-LaTeX Font Info:    ... okay on input line 106.
+LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 107.
+LaTeX Font Info:    ... okay on input line 107.
+LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 107.
+LaTeX Font Info:    ... okay on input line 107.
+LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 107.
+LaTeX Font Info:    ... okay on input line 107.
+LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 107.
+LaTeX Font Info:    ... okay on input line 107.
+LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 107.
+LaTeX Font Info:    ... okay on input line 107.
+LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 107.
+LaTeX Font Info:    ... okay on input line 107.
+LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 107.
+LaTeX Font Info:    ... okay on input line 107.
+LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 107.
+LaTeX Font Info:    ... okay on input line 107.
+LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 107.
+LaTeX Font Info:    ... okay on input line 107.
 \c@lstlisting=\count358
  (/usr/share/texlive/texmf-dist/tex/context/base/mkii/supp-pdf.mkii
 [Loading MPS to PDF converter (version 2006.09.02).]
 \scratchcounter=\count359
 \scratchdimen=\dimen323
-\scratchbox=\box96
+\scratchbox=\box97
 \nofMPsegments=\count360
 \nofMParguments=\count361
 \everyMPshowfont=\toks54
@@ -806,7 +809,7 @@ File: epstopdf-sys.cfg 2010/07/13 v1.3 Configuration of (r)epstopdf for TeX Live
 Package caption Info: Begin \AtBeginDocument code.
 Package caption Info: hyperref package is loaded.
 Package caption Info: End \AtBeginDocument code.
-Package hyperref Info: Link coloring ON on input line 106.
+Package hyperref Info: Link coloring ON on input line 107.
  (./report.out) (./report.out)
 \@outlinefile=\write4
 \openout4 = `report.out'.
@@ -814,22 +817,22 @@ Package hyperref Info: Link coloring ON on input line 106.
  (/usr/share/texlive/texmf-dist/tex/latex/translations/translations-basic-dictionary-english.trsl
 File: translations-basic-dictionary-english.trsl (english translation file `translations-basic-dictionary')
 )
-Package translations Info: loading dictionary `translations-basic-dictionary' for `english'. on input line 106.
+Package translations Info: loading dictionary `translations-basic-dictionary' for `english'. on input line 107.
 
 Package pgfplots notification 'compat/show suggested version=true': document has been generated with the most recent feature set (\pgfplotsset{compat=1.18}).
 
-<../../module 1/images/IST_A.png, id=163, 1478.52374pt x 821.0675pt>
+<../../module 1/images/IST_A.png, id=183, 1478.52374pt x 821.0675pt>
 File: ../../module 1/images/IST_A.png Graphic file (type png)
 <use ../../module 1/images/IST_A.png>
-Package pdftex.def Info: ../../module 1/images/IST_A.png  used on input line 114.
+Package pdftex.def Info: ../../module 1/images/IST_A.png  used on input line 115.
 (pdftex.def)             Requested size: 147.86104pt x 82.11156pt.
 LaTeX Font Info:    Font shape `OT1/cmtt/bx/n' in size <14.4> not available
-(Font)              Font shape `OT1/cmtt/m/n' tried instead on input line 120.
-LaTeX Font Info:    Trying to load font information for U+msa on input line 135.
+(Font)              Font shape `OT1/cmtt/m/n' tried instead on input line 121.
+LaTeX Font Info:    Trying to load font information for U+msa on input line 136.
 (/usr/share/texlive/texmf-dist/tex/latex/amsfonts/umsa.fd
 File: umsa.fd 2013/01/14 v3.01 AMS symbols A
 )
-LaTeX Font Info:    Trying to load font information for U+msb on input line 135.
+LaTeX Font Info:    Trying to load font information for U+msb on input line 136.
  (/usr/share/texlive/texmf-dist/tex/latex/amsfonts/umsb.fd
 File: umsb.fd 2013/01/14 v3.01 AMS symbols B
 ) [0
@@ -839,199 +842,202 @@ File: umsb.fd 2013/01/14 v3.01 AMS symbols B
 \openout5 = `report.toc'.
 
  [1] [2]
-<../images/E1_dtmc_a09_b01.jpeg, id=226, 2106.87125pt x 2106.87125pt>
+<../images/E1_dtmc_a09_b01.jpeg, id=253, 2106.87125pt x 2106.87125pt>
 File: ../images/E1_dtmc_a09_b01.jpeg Graphic file (type jpg)
 <use ../images/E1_dtmc_a09_b01.jpeg>
-Package pdftex.def Info: ../images/E1_dtmc_a09_b01.jpeg  used on input line 225.
+Package pdftex.def Info: ../images/E1_dtmc_a09_b01.jpeg  used on input line 226.
 (pdftex.def)             Requested size: 232.17242pt x 232.14233pt.
-<../images/E1_dtmc_a01_b09.jpeg, id=227, 505.6491pt x 505.6491pt>
+<../images/E1_dtmc_a01_b09.jpeg, id=254, 505.6491pt x 505.6491pt>
 File: ../images/E1_dtmc_a01_b09.jpeg Graphic file (type jpg)
 <use ../images/E1_dtmc_a01_b09.jpeg>
-Package pdftex.def Info: ../images/E1_dtmc_a01_b09.jpeg  used on input line 232.
+Package pdftex.def Info: ../images/E1_dtmc_a01_b09.jpeg  used on input line 233.
 (pdftex.def)             Requested size: 232.17242pt x 232.16933pt.
  [3] [4 <../images/E1_dtmc_a09_b01.jpeg> <../images/E1_dtmc_a01_b09.jpeg>]
-<../images/aloha10.jpeg, id=247, 2107.875pt x 2107.875pt>
+<../images/aloha10.jpeg, id=274, 2107.875pt x 2107.875pt>
 File: ../images/aloha10.jpeg Graphic file (type jpg)
 <use ../images/aloha10.jpeg>
-Package pdftex.def Info: ../images/aloha10.jpeg  used on input line 299.
+Package pdftex.def Info: ../images/aloha10.jpeg  used on input line 300.
 (pdftex.def)             Requested size: 411.14528pt x 411.14655pt.
  [5]
-<../images/aloha25.jpeg, id=253, 2107.875pt x 2107.875pt>
+<../images/aloha25.jpeg, id=280, 2107.875pt x 2107.875pt>
 File: ../images/aloha25.jpeg Graphic file (type jpg)
 <use ../images/aloha25.jpeg>
-Package pdftex.def Info: ../images/aloha25.jpeg  used on input line 306.
+Package pdftex.def Info: ../images/aloha25.jpeg  used on input line 307.
 (pdftex.def)             Requested size: 411.14528pt x 411.14655pt.
  [6 <../images/aloha10.jpeg>] [7 <../images/aloha25.jpeg>]
-Package pgfplots info on input line 363: Using 'lua backend=false' for axis: xmode=log unsupported (yet).
+Package pgfplots info on input line 364: Using 'lua backend=false' for axis: xmode=log unsupported (yet).
 
-Underfull \hbox (badness 10000) in paragraph at lines 382--382
+Underfull \hbox (badness 10000) in paragraph at lines 383--383
 []|\OT1/cmr/m/n/10.95 Pure
  []
 
 
-Underfull \hbox (badness 1997) in paragraph at lines 382--383
+Underfull \hbox (badness 1997) in paragraph at lines 383--384
 []|\OT1/cmr/m/n/10.95 Transmit im-me-di-ately; no
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 383--384
+Underfull \hbox (badness 10000) in paragraph at lines 384--385
 []|\OT1/cmr/m/n/10.95 Vulnerable pe-riod $2\OML/cmm/m/it/10.95 T$\OT1/cmr/m/n/10.95 .
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 384--385
+Underfull \hbox (badness 10000) in paragraph at lines 385--386
 []|\OT1/cmr/m/n/10.95 ALOHAnet, Lo-
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 385--385
+Underfull \hbox (badness 10000) in paragraph at lines 386--386
 []|\OT1/cmr/m/n/10.95 Slotted
  []
 
 
-Underfull \hbox (badness 5637) in paragraph at lines 385--386
+Underfull \hbox (badness 5637) in paragraph at lines 386--387
 []|\OT1/cmr/m/n/10.95 Same, but only at slot
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 386--387
+Underfull \hbox (badness 10000) in paragraph at lines 387--388
 []|\OT1/cmr/m/n/10.95 Vulnerable pe-riod $\OML/cmm/m/it/10.95 T$\OT1/cmr/m/n/10.95 .
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 387--388
+Underfull \hbox (badness 10000) in paragraph at lines 388--389
 \OT1/cmr/m/n/10.95 cel-lu-lar/satel-lite
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 387--388
+Underfull \hbox (badness 10000) in paragraph at lines 388--389
 \OT1/cmr/m/n/10.95 random-access
  []
 
 
-Underfull \hbox (badness 1087) in paragraph at lines 388--391
+Underfull \hbox (badness 1087) in paragraph at lines 389--392
 \OT1/cmr/m/n/10.95 chan-nel is busy, de-fer (1-
  []
 
 
-Underfull \hbox (badness 1796) in paragraph at lines 393--396
+Underfull \hbox (badness 1796) in paragraph at lines 394--397
 \OT1/cmr/m/n/10.95 send-ing. On a col-li-sion:
  []
 
 
-Underfull \hbox (badness 1205) in paragraph at lines 393--396
+Underfull \hbox (badness 1205) in paragraph at lines 394--397
 \OT1/cmr/m/n/10.95 abort, send a jam sig-nal,
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 397--398
+Underfull \hbox (badness 10000) in paragraph at lines 398--399
 []|\OT1/cmr/m/n/10.95 Shared Eth-er-net
  []
 
 
-Underfull \hbox (badness 1158) in paragraph at lines 397--398
+Underfull \hbox (badness 1158) in paragraph at lines 398--399
 \OT1/cmr/m/n/10.95 (IEEE 802.3, hub-
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 397--398
+Underfull \hbox (badness 10000) in paragraph at lines 398--399
 \OT1/cmr/m/n/10.95 s/-coax); not in
  []
 
 
-Underfull \hbox (badness 3826) in paragraph at lines 398--401
+Underfull \hbox (badness 3826) in paragraph at lines 399--402
 []|\OT1/cmr/m/n/10.95 Wait for the chan-nel to
  []
 
 
-Underfull \hbox (badness 6364) in paragraph at lines 398--401
+Underfull \hbox (badness 6364) in paragraph at lines 399--402
 \OT1/cmr/m/n/10.95 down a ran-dom back-off,
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 401--402
+Underfull \hbox (badness 10000) in paragraph at lines 402--403
 []|\OT1/cmr/m/n/10.95 Fewer col-li-sions than
  []
 
 [8] [9]
-<../images/E4_convergence.jpeg, id=281, 542.025pt x 331.2375pt>
+<../images/E4_convergence.jpeg, id=308, 542.025pt x 331.2375pt>
 File: ../images/E4_convergence.jpeg Graphic file (type jpg)
 <use ../images/E4_convergence.jpeg>
-Package pdftex.def Info: ../images/E4_convergence.jpeg  used on input line 446.
+Package pdftex.def Info: ../images/E4_convergence.jpeg  used on input line 447.
 (pdftex.def)             Requested size: 338.58632pt x 206.92183pt.
  [10{/usr/share/texmf/fonts/enc/dvips/cm-super/cm-super-ts1.enc} <../images/E4_convergence.jpeg>]
-<../images/E5_paths.jpeg, id=290, 602.25pt x 391.4625pt>
+<../images/E5_paths.jpeg, id=317, 602.25pt x 391.4625pt>
 File: ../images/E5_paths.jpeg Graphic file (type jpg)
 <use ../images/E5_paths.jpeg>
-Package pdftex.def Info: ../images/E5_paths.jpeg  used on input line 500.
+Package pdftex.def Info: ../images/E5_paths.jpeg  used on input line 501.
 (pdftex.def)             Requested size: 362.77264pt x 235.81113pt.
  [11 <../images/E5_paths.jpeg>]
-<../images/E6_delay_vs_n.jpeg, id=296, 542.025pt x 361.35pt>
+<../images/E6_delay_vs_n.jpeg, id=323, 542.025pt x 361.35pt>
 File: ../images/E6_delay_vs_n.jpeg Graphic file (type jpg)
 <use ../images/E6_delay_vs_n.jpeg>
-Package pdftex.def Info: ../images/E6_delay_vs_n.jpeg  used on input line 545.
+Package pdftex.def Info: ../images/E6_delay_vs_n.jpeg  used on input line 546.
 (pdftex.def)             Requested size: 362.77264pt x 241.85512pt.
  [12] [13 <../images/E6_delay_vs_n.jpeg>]
-<../images/E7_delay_vs_rho.jpeg, id=311, 542.025pt x 361.35pt>
+<../images/E7_delay_vs_rho.jpeg, id=339, 542.025pt x 361.35pt>
 File: ../images/E7_delay_vs_rho.jpeg Graphic file (type jpg)
 <use ../images/E7_delay_vs_rho.jpeg>
-Package pdftex.def Info: ../images/E7_delay_vs_rho.jpeg  used on input line 655.
+Package pdftex.def Info: ../images/E7_delay_vs_rho.jpeg  used on input line 656.
 (pdftex.def)             Requested size: 362.77264pt x 241.85512pt.
  [14] [15 <../images/E7_delay_vs_rho.jpeg>] [16]
-<../images/E8_boxplot.jpeg, id=337, 602.25pt x 361.35pt>
+<../images/E8_boxplot.jpeg, id=364, 602.25pt x 361.35pt>
 File: ../images/E8_boxplot.jpeg Graphic file (type jpg)
 <use ../images/E8_boxplot.jpeg>
-Package pdftex.def Info: ../images/E8_boxplot.jpeg  used on input line 789.
+Package pdftex.def Info: ../images/E8_boxplot.jpeg  used on input line 790.
 (pdftex.def)             Requested size: 386.95897pt x 232.184pt.
  [17 <../images/E8_boxplot.jpeg>] [18]
-<../images/E9_delay_vs_rho.jpeg, id=351, 542.025pt x 361.35pt>
+<../images/E9_delay_vs_rho.jpeg, id=378, 542.025pt x 361.35pt>
 File: ../images/E9_delay_vs_rho.jpeg Graphic file (type jpg)
 <use ../images/E9_delay_vs_rho.jpeg>
-Package pdftex.def Info: ../images/E9_delay_vs_rho.jpeg  used on input line 918.
+Package pdftex.def Info: ../images/E9_delay_vs_rho.jpeg  used on input line 919.
 (pdftex.def)             Requested size: 362.77264pt x 241.85512pt.
  [19] [20 <../images/E9_delay_vs_rho.jpeg>] [21] [22]
 \g__tcobox_out_iow=\write6
 \openout6 = `report.listing'.
 
  (./report.listing) [23]
-<../images/E13_network.png, id=399, 505.89pt x 231.264pt>
+<../images/E13_network.png, id=426, 505.89pt x 231.264pt>
 File: ../images/E13_network.png Graphic file (type png)
 <use ../images/E13_network.png>
-Package pdftex.def Info: ../images/E13_network.png  used on input line 1171.
+Package pdftex.def Info: ../images/E13_network.png  used on input line 1172.
 (pdftex.def)             Requested size: 290.22107pt x 132.67581pt.
  [24]
 \openout6 = `report.listing'.
 
  (./report.listing) [25 <../images/E13_network.png>]
-<../images/E13_bifurcation.png, id=425, 525.6pt x 328.5pt>
+<../images/E13_bifurcation.png, id=453, 525.6pt x 328.5pt>
 File: ../images/E13_bifurcation.png Graphic file (type png)
 <use ../images/E13_bifurcation.png>
-Package pdftex.def Info: ../images/E13_bifurcation.png  used on input line 1261.
+Package pdftex.def Info: ../images/E13_bifurcation.png  used on input line 1262.
 (pdftex.def)             Requested size: 338.58632pt x 211.6177pt.
  [26]
 \openout6 = `report.listing'.
 
- (./report.listing) [27 <../images/E13_bifurcation.png>] [28] [29] (./report.aux)
+ (./report.listing) [27 <../images/E13_bifurcation.png>] [28] [29]
+\openout6 = `report.listing'.
+
+ (./report.listing) [30] [31] [32] [33] (./report.aux)
  ***********
 LaTeX2e <2023-11-01> patch level 1
 L3 programming layer <2024-01-22>
  ***********
 Package rerunfilecheck Info: File `report.out' has not changed.
-(rerunfilecheck)             Checksum: 37F81B8D7AC91358D5DA528CE941B10B;7199.
+(rerunfilecheck)             Checksum: 7EAD4B1D93636C7AB0D5C3A890D429F9;8245.
  ) 
 Here is how much of TeX's memory you used:
- 45903 strings out of 474222
- 1096724 string characters out of 5748733
+ 46055 strings out of 474222
+ 1099169 string characters out of 5748733
  2009975 words of memory out of 5000000
- 67351 multiletter control sequences out of 15000+600000
- 571472 words of font info for 88 fonts, out of 8000000 for 9000
+ 67475 multiletter control sequences out of 15000+600000
+ 571706 words of font info for 90 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
  101i,19n,117p,846b,2218s stack positions out of 10000i,1000n,20000p,200000b,200000s
-</usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx12.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmcsc10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi12.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi8.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr12.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr8.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy8.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmti10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmti12.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmtt10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmtt12.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfrm1200.pfb>
-Output written on report.pdf (30 pages, 1512344 bytes).
+</usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx12.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmcsc10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi12.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi8.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr12.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr8.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy8.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmti10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmti12.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmtt10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmtt12.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/eurosym/feymr10.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfrm1200.pfb>
+Output written on report.pdf (34 pages, 1538861 bytes).
 PDF statistics:
- 567 PDF objects out of 1000 (max. 8388607)
- 453 compressed objects within 5 object streams
- 131 named destinations out of 1000 (max. 500000)
- 462 words of extra memory for PDF output out of 10000 (max. 10000000)
+ 637 PDF objects out of 1000 (max. 8388607)
+ 516 compressed objects within 6 object streams
+ 152 named destinations out of 1000 (max. 500000)
+ 502 words of extra memory for PDF output out of 10000 (max. 10000000)
 
