@@ -369,6 +369,147 @@ different delays. Non-bifurcated routing needs only one path per flow, at the
 cost of a less balanced network. In both cases the maximum load is well below
 100\%, so the network has capacity to spare for traffic growth.
 
+\subsection{Exercise 2: Network design}
+
+\textbf{Objective:} For the network of Figure~\ref{fig:net1} and the flows of
+Table~\ref{tab:flows1}, determine the link capacities and the flow routes that
+minimize the cost of the network, when capacity is installed in modules of
+$\alpha=2$~Mb/s that cost $\xi=1000$~\euro{} each, (a) with bifurcated routing
+and (b) with non-bifurcated routing, and compare the two solutions.
+
+\textbf{Formulation:} We use the link-path formulation of the network design
+problem of the course. The routing variables $x_p$ are the same as in
+Exercise~1 (proportion of each flow on each path), and the new variables
+$y_{ij}$ are the number of modules installed on link $\ell_{ij}$, so that its
+capacity is $\alpha y_{ij}$. The problem is:
+\begin{align*}
+    \min\quad & F = \xi\,(y_{12}+y_{13}+y_{23}+y_{24}+y_{34}) \\
+    \text{s.t.}\quad
+    & x_{124}+x_{134}+x_{1234}=1, \qquad x_{24}+x_{234}=1
+        && \text{(routing, flows 1 and 2)}\\
+    & x_{23}=1, \qquad x_{13}+x_{123}=1
+        && \text{(routing, flows 3 and 4)}\\
+    & b_1(x_{124}+x_{1234})+b_4x_{123}\le \alpha y_{12}
+        && \text{(link } \ell_{12})\\
+    & b_1x_{134}+b_4x_{13}\le \alpha y_{13}
+        && \text{(link } \ell_{13})\\
+    & b_1x_{1234}+b_2x_{234}+b_3x_{23}+b_4x_{123}\le \alpha y_{23}
+        && \text{(link } \ell_{23})\\
+    & b_1x_{124}+b_2x_{24}\le \alpha y_{24}
+        && \text{(link } \ell_{24})\\
+    & b_1(x_{134}+x_{1234})+b_2x_{234}\le \alpha y_{34}
+        && \text{(link } \ell_{34})\\
+    & x_{p}\in[0,1] \ \text{(a)} \quad\text{or}\quad x_{p}\in\{0,1\} \ \text{(b)},
+      \qquad y_{ij}\in\mathbb{Z}_0^+ .
+\end{align*}
+The constraints have the same structure as in Exercise~1, but the right-hand
+side of each capacity constraint is now the capacity installed on the link,
+which is a decision variable. The cost is linear in the number of modules. Since
+the $y_{ij}$ must be integer, both cases are integer problems: (a) is a mixed
+integer linear program (continuous $x_p$, integer $y_{ij}$) and (b) is a pure
+integer linear program.
+
+\textbf{Implementation:} The script \texttt{E2\_NetworkDesign.R} uses the same
+matrix layout as Exercise~1, with the variables ordered as
+$(x_{124},x_{134},x_{1234},x_{24},x_{234},x_{23},x_{13},x_{123},
+y_{12},y_{13},y_{23},y_{24},y_{34})$. The column of $r$ is replaced by one
+column per link with the coefficient $-\alpha$ (\texttt{a} in the script) in the
+capacity constraint of that link:
+\begin{alignedbox}
+#            x124 x134 x1234 x24 x234  x23  x13 x123  y12  y13  y23  y24  y34
+A <- rbind(c(   1,   1,   1,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0), # flow 1
+           c(   0,   0,   0,   1,   1,   0,   0,   0,   0,   0,   0,   0,   0), # flow 2
+           c(   0,   0,   0,   0,   0,   1,   0,   0,   0,   0,   0,   0,   0), # flow 3
+           c(   0,   0,   0,   0,   0,   0,   1,   1,   0,   0,   0,   0,   0), # flow 4
+           c(b[1],   0,b[1],   0,   0,   0,   0,b[4],  -a,   0,   0,   0,   0), # link 1-2
+           c(   0,b[1],   0,   0,   0,   0,b[4],   0,   0,  -a,   0,   0,   0), # link 1-3
+           c(   0,   0,b[1],   0,b[2],b[3],   0,b[4],   0,   0,  -a,   0,   0), # link 2-3
+           c(b[1],   0,   0,b[2],   0,   0,   0,   0,   0,   0,   0,  -a,   0), # link 2-4
+           c(   0,b[1],b[1],   0,b[2],   0,   0,   0,   0,   0,   0,   0,  -a)) # link 3-4
+cd  <- c("=", "=", "=", "=", "<=", "<=", "<=", "<=", "<=")
+B   <- c(  1,   1,   1,   1,    0,    0,    0,    0,    0)
+obj <- c(0, 0, 0, 0, 0, 0, 0, 0, xi, xi, xi, xi, xi)                     # min cost
+desA <- lp("min", obj, A, cd, B, int.vec = 9:13)                        # (a) bifurcated
+desB <- lp("min", obj, A, cd, B, int.vec = 9:13, binary.vec = 1:8)  # (b) non-bif.
+\end{alignedbox}
+The argument \texttt{int.vec} declares the $y_{ij}$ as integer in both cases,
+and \texttt{binary.vec} declares the $x_p$ as binary in case~(b). As in
+Exercise~1, several designs have the minimum cost, so the script then chooses,
+among them, the one that carries the least total traffic (shortest paths). It
+also draws Figure~\ref{fig:e2-design}.
+
+\textbf{Results:}
+
+\begin{table}[H]
+    \centering
+    \caption{Minimum-cost designs: routing (traffic in Mb/s on each path) and installed modules.}
+    \label{tab:e2-design}
+    \begin{tabular}{c|l|cc}
+        & & (a) Bifurcated & (b) Non-bifurcated \\
+        \hline
+        Flow 1 ($b_1=4.5$) & 1-2-4 & 4.0 ($x_{124}=8/9$) & 4.5 \\
+                           & 1-3-4 & 0.5 ($x_{134}=1/9$) & --  \\
+        \hline
+        Flow 2 ($b_2=2.5$) & 2-4   & 2.0 ($x_{24}=0.8$)  & 2.5 \\
+                           & 2-3-4 & 0.5 ($x_{234}=0.2$) & --  \\
+        \hline
+        Flow 3 ($b_3=4.5$) & 2-3   & 4.5 & 4.5 \\
+        \hline
+        Flow 4 ($b_4=1.5$) & 1-3   & 1.5 & --  \\
+                           & 1-2-3 & --  & 1.5 \\
+        \hline
+        \multicolumn{2}{c|}{Modules $y_{12},y_{13},y_{23},y_{24},y_{34}$} & 2, 1, 3, 3, 1 & 3, 0, 3, 4, 0 \\
+        \multicolumn{2}{c|}{Total cost} & \textbf{10\,000~\euro} & \textbf{10\,000~\euro} \\
+    \end{tabular}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{../images/E2_design.jpeg}
+    \caption{Minimum-cost designs: installed modules, capacity and traffic of each link (dashed: no capacity installed).}
+    \label{fig:e2-design}
+\end{figure}
+
+Both cases give the same minimum cost, 10 modules or 10\,000~\euro{}
+(Table~\ref{tab:e2-design} and Figure~\ref{fig:e2-design}). In (a), all five
+links are used; flows 1 and 2 are split so that most links are filled to
+exactly their installed capacity (links $\ell_{12}$, $\ell_{13}$ and $\ell_{24}$
+at 100\%). In (b), only three links are installed: all the traffic leaving node
+1 uses $\ell_{12}$ (6~Mb/s, 3 modules), and node 2 then sends it to node 3 over
+$\ell_{23}$ (6~Mb/s, 3 modules) or to node 4 over $\ell_{24}$ (7~Mb/s, 4 modules).
+
+\textbf{Verification by hand:} The minimum cost can be confirmed with a simple
+cut argument, which holds for any routing, bifurcated or not:
+\begin{itemize}
+    \item all the traffic of flows 1 and 4 leaves node 1 on $\ell_{12}$ or
+    $\ell_{13}$: $4.5+1.5=6$~Mb/s, which needs at least $\lceil 6/2\rceil=3$ modules on these links;
+    \item all the traffic of flows 1 and 2 enters node 4 on $\ell_{24}$ or
+    $\ell_{34}$: $4.5+2.5=7$~Mb/s, which needs at least $\lceil 7/2\rceil=4$ modules;
+    \item flow 3 has a single path, $\ell_{23}$: 4.5~Mb/s, which needs at least
+    $\lceil 4.5/2\rceil=3$ modules.
+\end{itemize}
+The three sets of links are disjoint, so any design needs at least
+$3+4+3=10$ modules. Both solutions reach this lower bound, so both are optimal.
+The script prints this bound after the solutions.
+
+\textbf{Conclusion:} Unlike Exercise~1, bifurcation brings no gain here: both
+designs cost 10\,000~\euro{}, and the non-bifurcated design of~(b) is also a
+feasible, and therefore optimal, solution of~(a). The reason is that the cost is
+set by the cuts above, whose traffic (6, 7 and 4.5~Mb/s) does not depend on the
+routing, so the only cost that can be avoided is the unused capacity in each
+module. A single-path routing already reaches the lower bound, so splitting
+the flows cannot reduce the number of modules. In general, bifurcation lowers
+the cost when splitting a flow is the only way to fill the modules; with these
+values it is not needed. The two designs still differ in other respects. Design~(b)
+is simpler: it uses only three links and one path per flow, but its traffic
+travels further (19~Mb/s carried in total, against 18~Mb/s in~(a)), because
+flow 4 uses the two-hop path 1-2-3. In both designs the network is almost full:
+the only spare capacity is 1~Mb/s on $\ell_{23}$ and on $\ell_{34}$ in (a), and
+1~Mb/s on $\ell_{24}$ in (b). A minimum-cost design leaves no margin for traffic
+growth, which is the opposite of the min-max solution of Exercise~1, where all
+links had at least 40\% of their capacity free. In practice, a network operator
+would add a maximum load constraint, as is done in Exercise~4c.
+
 \newpage
 
 % ======================================================================
