@@ -510,6 +510,101 @@ growth, which is the opposite of the min-max solution of Exercise~1, where all
 links had at least 40\% of their capacity free. In practice, a network operator
 would add a maximum load constraint, as is done in Exercise~4c.
 
+\subsection{Exercise 3: Shortest path}
+
+\textbf{Objective:} For the network of Figure~\ref{fig:net1}, with the static
+link costs $c_{12}=c_{23}=c_{34}=1$ and $c_{13}=c_{24}=5$, find a mathematical
+programming formulation that determines the shortest path from node 1 to
+node 4, and solve it with R and \texttt{lpSolve}.
+
+\textbf{Formulation:} We use the node-link (flow conservation) formulation.
+The path is seen as one unit of flow that leaves node 1 and arrives at node 4.
+The decision variable $x_{ij}$ is the amount of this flow on link $\ell_{ij}$,
+which is 1 if the link belongs to the path and 0 otherwise. The length of the
+path is the sum of the costs of its links, and at each node the flow that
+leaves minus the flow that arrives is 1 at the origin, $-1$ at the destination
+and 0 at the intermediate nodes:
+\begin{align*}
+    \min\quad & F = c_{12}x_{12}+c_{13}x_{13}+c_{23}x_{23}+c_{24}x_{24}+c_{34}x_{34} \\
+    \text{s.t.}\quad
+    & x_{12}+x_{13}=1               && \text{(node 1, origin)}\\
+    & x_{23}+x_{24}-x_{12}=0        && \text{(node 2)}\\
+    & x_{34}-x_{13}-x_{23}=0        && \text{(node 3)}\\
+    & -x_{24}-x_{34}=-1             && \text{(node 4, destination)}\\
+    & x_{ij}\ge0 .
+\end{align*}
+Unlike Exercises 1 and 2, no list of candidate paths is needed: the path is
+built link by link by the conservation constraints. The constraint matrix is
+the node-link incidence matrix of the network (one row per node, one column per
+link, $+1$ where the link leaves the node and $-1$ where it arrives). This matrix
+is totally unimodular, so every vertex of the feasible region is integer, and
+the LP gives a solution with $x_{ij}\in\{0,1\}$ without imposing it. The problem
+can therefore be solved as an LP, even though a path is a discrete object.
+One of the four conservation equations is redundant, since the sum of the four
+rows is zero, but it is kept because it does not affect the solution and makes
+the formulation symmetric.
+
+\textbf{Implementation:} The script \texttt{E3\_ShortestPath.R} writes the
+problem with the variables ordered as $(x_{12},x_{13},x_{23},x_{24},x_{34})$:
+\begin{alignedbox}
+obj <- c(1, 5, 1, 5, 1)                  # c12, c13, c23, c24, c34
+#            x12  x13  x23  x24  x34
+A <- rbind(c(  1,   1,   0,   0,   0),   # node 1 (origin)
+           c( -1,   0,   1,   1,   0),   # node 2
+           c(  0,  -1,  -1,   0,   1),   # node 3
+           c(  0,   0,   0,  -1,  -1))   # node 4 (destination)
+cd <- c("=", "=", "=", "=")
+B  <- c(  1,   0,   0,  -1)
+solLP  <- lp("min", obj, A, cd, B)                      # LP (x >= 0)
+solBin <- lp("min", obj, A, cd, B, binary.vec = 1:5)    # same, x binary
+\end{alignedbox}
+The problem is solved twice, as an LP and with binary variables, to confirm that
+the LP is sufficient. The script also checks the result by enumerating the
+three paths from node 1 to node 4, and draws Figure~\ref{fig:e3-sp}.
+
+\textbf{Results:}
+
+\begin{table}[H]
+    \centering
+    \caption{Paths from node 1 to node 4 and their length.}
+    \label{tab:e3-paths}
+    \begin{tabular}{l|c|c}
+        Path & Length & Shortest? \\
+        \hline
+        1-2-4   & $c_{12}+c_{24}=1+5=6$          & no  \\
+        1-3-4   & $c_{13}+c_{34}=5+1=6$          & no  \\
+        1-2-3-4 & $c_{12}+c_{23}+c_{34}=1+1+1=3$ & \textbf{yes} \\
+    \end{tabular}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{../images/E3_shortest_path.jpeg}
+    \caption{Link costs and shortest path from node 1 to node 4 (in red).}
+    \label{fig:e3-sp}
+\end{figure}
+
+The LP gives $x_{12}=x_{23}=x_{34}=1$ and $x_{13}=x_{24}=0$, i.e.\ the path
+1-2-3-4, with length $F=3$. The solution is integer, as expected, and the
+problem with binary variables gives the same solution. The enumeration of
+Table~\ref{tab:e3-paths} confirms that it is the shortest path: the two
+two-hop paths have length 6, twice as long, because each of them uses one of
+the links with cost 5.
+
+\textbf{Conclusion:} The shortest path problem can be formulated as an LP with
+one variable per link and one flow conservation constraint per node, and the
+total unimodularity of the incidence matrix guarantees an integer solution, so
+it can be solved efficiently without integer programming. The shortest path
+here is the longest in number of hops (three links instead of two), which shows
+that it depends only on the link costs. With static costs, as here, this is how
+link-state routing protocols such as OSPF and IS-IS choose routes, with the costs
+set by the operator. The same problem also appears inside other algorithms: the
+\texttt{BuildNeighbour()} function of Exercise~4 reroutes a flow on its
+shortest path, with link costs given by the link delays. Since shortest path
+routing does not take the load of the links into account, all traffic between
+two nodes follows the same path. This is the difference from Exercises~1 and~2,
+where the routes were chosen considering all the flows together.
+
 \newpage
 
 % ======================================================================

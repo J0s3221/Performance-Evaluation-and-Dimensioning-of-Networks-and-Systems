@@ -1,15 +1,10 @@
-#            x124 x134 x1234 x24 x234  x23  x13 x123  y12  y13  y23  y24  y34
-A <- rbind(c(   1,   1,   1,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0), # flow 1
-           c(   0,   0,   0,   1,   1,   0,   0,   0,   0,   0,   0,   0,   0), # flow 2
-           c(   0,   0,   0,   0,   0,   1,   0,   0,   0,   0,   0,   0,   0), # flow 3
-           c(   0,   0,   0,   0,   0,   0,   1,   1,   0,   0,   0,   0,   0), # flow 4
-           c(b[1],   0,b[1],   0,   0,   0,   0,b[4],  -a,   0,   0,   0,   0), # link 1-2
-           c(   0,b[1],   0,   0,   0,   0,b[4],   0,   0,  -a,   0,   0,   0), # link 1-3
-           c(   0,   0,b[1],   0,b[2],b[3],   0,b[4],   0,   0,  -a,   0,   0), # link 2-3
-           c(b[1],   0,   0,b[2],   0,   0,   0,   0,   0,   0,   0,  -a,   0), # link 2-4
-           c(   0,b[1],b[1],   0,b[2],   0,   0,   0,   0,   0,   0,   0,  -a)) # link 3-4
-cd  <- c("=", "=", "=", "=", "<=", "<=", "<=", "<=", "<=")
-B   <- c(  1,   1,   1,   1,    0,    0,    0,    0,    0)
-obj <- c(0, 0, 0, 0, 0, 0, 0, 0, xi, xi, xi, xi, xi)                     # min cost
-desA <- lp("min", obj, A, cd, B, int.vec = 9:13)                        # (a) bifurcated
-desB <- lp("min", obj, A, cd, B, int.vec = 9:13, binary.vec = 1:8)  # (b) non-bif.
+obj <- c(1, 5, 1, 5, 1)                  # c12, c13, c23, c24, c34
+#            x12  x13  x23  x24  x34
+A <- rbind(c(  1,   1,   0,   0,   0),   # node 1 (origin)
+           c( -1,   0,   1,   1,   0),   # node 2
+           c(  0,  -1,  -1,   0,   1),   # node 3
+           c(  0,   0,   0,  -1,  -1))   # node 4 (destination)
+cd <- c("=", "=", "=", "=")
+B  <- c(  1,   0,   0,  -1)
+solLP  <- lp("min", obj, A, cd, B)                      # LP (x >= 0)
+solBin <- lp("min", obj, A, cd, B, binary.vec = 1:5)    # same, x binary
