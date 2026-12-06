@@ -1,10 +1,13 @@
-obj <- c(1, 5, 1, 5, 1)                  # c12, c13, c23, c24, c34
-#            x12  x13  x23  x24  x34
-A <- rbind(c(  1,   1,   0,   0,   0),   # node 1 (origin)
-           c( -1,   0,   1,   1,   0),   # node 2
-           c(  0,  -1,  -1,   0,   1),   # node 3
-           c(  0,   0,   0,  -1,  -1))   # node 4 (destination)
-cd <- c("=", "=", "=", "=")
-B  <- c(  1,   0,   0,  -1)
-solLP  <- lp("min", obj, A, cd, B)                      # LP (x >= 0)
-solBin <- lp("min", obj, A, cd, B, binary.vec = 1:5)    # same, x binary
+Order=sample(numRoutes) #Random order for processing the flows
+for (r in Order) {
+  o=Origins[r]; d=Destinations[r] #Origin and destination of the flow
+  DelSys=1/(Mu-Rates);DelSys[DelSys<0]=Inf #M/M/1 delay (Inf if overloaded)
+  LinkDelays=DelSys+L*1e3/3e8 #Link average delays (queuing + propagation)
+  LinkDelays[R==0]=Inf #Infinite cost if there is no link
+  RouteCost=ShortestPath(LinkDelays,o,d) #Path of minimum delay (Dijkstra)
+  thisRoute=RouteCost[-length(RouteCost)]
+  Routes[[r]]=thisRoute #Stores the route
+  ODRate=Tr[o,d]*1e6/8e3 #Rate of the flow in packets/second
+  for (k in 1:(length(thisRoute)-1)) #Installs the rate of the flow in its links
+    Rates[thisRoute[k],thisRoute[k+1]]=Rates[thisRoute[k],thisRoute[k+1]]+ODRate
+}

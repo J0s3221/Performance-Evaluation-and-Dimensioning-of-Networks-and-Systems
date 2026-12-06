@@ -5,5 +5,8 @@
 \contentsline {subsection}{\numberline {2.2}Exercise 2: Network design}{7}{subsection.2.2}%
 \contentsline {subsection}{\numberline {2.3}Exercise 3: Shortest path}{10}{subsection.2.3}%
 \contentsline {section}{\numberline {3}B. Heuristic methods}{12}{section.3}%
-\contentsline {section}{\numberline {4}C. Replica placement}{13}{section.4}%
-\contentsline {section}{\numberline {5}D. Cost models}{14}{section.5}%
+\contentsline {subsection}{\numberline {3.1}Exercise 4: Routing in an MPLS network}{12}{subsection.3.1}%
+\contentsline {subsubsection}{\numberline {3.1.1}(a) Solution A: shortest kilometric path}{12}{subsubsection.3.1.1}%
+\contentsline {subsubsection}{\numberline {3.1.2}(b) Solution B: Multi-Start Local Search}{12}{subsubsection.3.1.2}%
+\contentsline {section}{\numberline {4}C. Replica placement}{18}{section.4}%
+\contentsline {section}{\numberline {5}D. Cost models}{19}{section.5}%

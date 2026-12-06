@@ -610,6 +610,250 @@ where the routes were chosen considering all the flows together.
 % ======================================================================
 \section{B. Heuristic methods}\label{sec:B}
 
+\subsection{Exercise 4: Routing in an MPLS network}
+
+\textbf{Objective:} Route the traffic flows of the MPLS network of an ISP
+(Figure~2 of the guide) so that the average packet delay is minimized, with
+each flow routed through a single LSP (non-bifurcated routing): (a) with the
+shortest kilometric path of each flow (solution A), (b) with a Multi-Start Local
+Search (MSLS) heuristic (solution B), and (c) with the additional requirement
+that the maximum link load is below 70\%, adding the least possible capacity.
+
+\textbf{Setup:} The network has 17 nodes and 54 directed links (27 in each
+direction), all with a capacity of 1~Gb/s. With an average packet size of
+1000~bytes, every link serves $\mu=10^9/8000=125\,000$~packets/s. There is one
+flow for each ordered pair of nodes, i.e.\ $17\times16=272$ flows, with a total
+offered traffic of 9.8~Gb/s ($\gamma=1.225\times10^6$~packets/s). As in
+Exercise~11 of Laboratory~2, the delay is computed with the Kleinrock
+approximation: each link is an M/M/1 queue, to which the propagation delay is
+added (at $3\times10^8$~m/s), and the average packet delay follows from
+Little's law,
+\[
+W_{ij}=\frac{1}{\mu-\lambda_{ij}}+\frac{L_{ij}\times10^3}{3\times10^8},
+\qquad
+W=\frac{1}{\gamma}\sum_{(i,j)}\lambda_{ij}W_{ij},
+\]
+where $\lambda_{ij}$ is the rate of link $(i,j)$ in packets/s and $L_{ij}$ its
+length in km. These are the expressions used in \texttt{lsroute\_A.R} and in the
+function \texttt{Evaluate()}. Minimizing $W$ with single-path routing is a
+nonlinear integer problem; with 272 flows and hundreds of possible paths per
+flow, it cannot be solved exactly as in Exercises~1--3, so a heuristic is used.
+
+\subsubsection{(a) Solution A: shortest kilometric path}
+
+\textbf{Approach:} The course script \texttt{lsroute\_A.R} routes each flow
+through the path of minimum length in km, computed with Dijkstra's algorithm
+(\texttt{ShortestPath()} of \texttt{shortestpath.R}, with link costs equal to
+the link lengths), adds the rate of each flow to the links of its path, and
+computes the maximum link load and the average packet delay. It was run
+unchanged.
+
+\textbf{Results:} The maximum link load is \textbf{0.999} and the average
+packet delay is \textbf{2.055~ms}. Eight links have a load above 80\%
+(Table~\ref{tab:e4-ab}), with the two directions of link 8--13 almost
+saturated: 99.9\% (8$\to$13) and 97.7\% (13$\to$8). The delay of link 8$\to$13
+is $1/(\mu-\lambda)=1/(125\,000\times0.001)=8$~ms, about four times the network
+average, and its contribution to $W$ is $\lambda W_{8,13}/\gamma=0.82$~ms, 40\%
+of the total delay. This solution minimizes the propagation delay of each flow
+(on average 1.137~ms per packet), but ignores the link loads: the shortest paths
+of many flows share link 8--13, which is the shortest connection between the
+two sides of the network (Figure~2 of the guide), and the queuing delay there
+dominates.
+
+\subsubsection{(b) Solution B: Multi-Start Local Search}
+
+\textbf{Approach:} The MSLS heuristic follows the pseudocode of Annex~I of the
+guide, which is implemented in the course script \texttt{lsroute\_B.R}. In each
+of the \texttt{numIterations} cycles:
+\begin{enumerate}
+    \item an initial solution is built from scratch with
+    \texttt{GreedyRandomized()};
+    \item a local search improves it with the best neighbour strategy: for each
+    of the 272 flows, \texttt{BuildNeighbour()} removes the flow and reroutes it
+    on its minimum delay path, given the other flows, and \texttt{Evaluate()}
+    computes the average delay of this neighbour solution; if the best of the 272
+    neighbours is better than the current solution, the search moves to it and
+    repeats, otherwise the current solution is a local optimum and the search
+    stops;
+    \item the local optimum replaces the global best solution if it is better.
+\end{enumerate}
+Since the initial solution is random, each cycle explores a different region of
+the solution space and can reach a different local optimum. The functions
+\texttt{BuildNeighbour()}, \texttt{Evaluate()} and \texttt{ShortestPath()} were
+given. As required by the guide, \texttt{lsroute\_B.R} ignores the solutions with
+a maximum link load above 1, both at the start of a cycle and among the
+neighbours, since the Kleinrock approximation is not valid for overloaded links.
+
+\textbf{Greedy randomized algorithm:} We developed the function
+\texttt{GreedyRandomized()} (file \texttt{GreedyRandomized.R}) following the
+greedy randomized strategy of the course: the flows are processed in a random
+order, and each flow is routed on the path of minimum delay given the flows
+already routed. Before routing each flow, the link costs are set to the current
+link delays $W_{ij}$, computed with the rates of the flows already routed (an
+overloaded link gets an infinite cost), and Dijkstra's algorithm gives the
+path. The rate of the flow is then added to the links of its path. The link
+costs are computed exactly as in \texttt{BuildNeighbour()}, so both functions
+use the same notion of best path. The main loop is:
+\begin{alignedbox}
+Order=sample(numRoutes) #Random order for processing the flows
+for (r in Order) {
+  o=Origins[r]; d=Destinations[r] #Origin and destination of the flow
+  DelSys=1/(Mu-Rates);DelSys[DelSys<0]=Inf #M/M/1 delay (Inf if overloaded)
+  LinkDelays=DelSys+L*1e3/3e8 #Link average delays (queuing + propagation)
+  LinkDelays[R==0]=Inf #Infinite cost if there is no link
+  RouteCost=ShortestPath(LinkDelays,o,d) #Path of minimum delay (Dijkstra)
+  thisRoute=RouteCost[-length(RouteCost)]
+  Routes[[r]]=thisRoute #Stores the route
+  ODRate=Tr[o,d]*1e6/8e3 #Rate of the flow in packets/second
+  for (k in 1:(length(thisRoute)-1)) #Installs the rate of the flow in its links
+    Rates[thisRoute[k],thisRoute[k+1]]=Rates[thisRoute[k],thisRoute[k+1]]+ODRate
+}
+\end{alignedbox}
+The routes are stored in the same order of OD pairs as in \texttt{lsroute\_A.R},
+regardless of the order in which they are processed.
+
+\textbf{Implementation of the study:} The script \texttt{E4b\_MSLS.R} is
+\texttt{lsroute\_B.R} with a few added lines (marked \texttt{\#ADDED}) that
+record, in each cycle, the delay of the initial solution, the delay of the
+local optimum, the number of local search moves and the best delay so far;
+it then compares solutions A and B and draws
+Figures~\ref{fig:e4-evol} and~\ref{fig:e4-loads}. A seed is set for
+reproducibility; it can be given as an argument (\texttt{Rscript
+E4b\_MSLS.R 2}), which was used to repeat the search with seeds 1 to 5, and
+\texttt{E4b\_seeds.R} compares the five runs (Figure~\ref{fig:e4-seeds}). Each
+run of 100 cycles takes about 1.5~minutes.
+
+\textbf{Results:}
+
+\begin{table}[H]
+    \centering
+    \caption{Solutions A and B (MSLS, 100 cycles, seed 1).}
+    \label{tab:e4-ab}
+    \begin{tabular}{l|cc}
+        & Solution A & Solution B \\
+        \hline
+        Average packet delay        & 2.055~ms & \textbf{1.207~ms} \\
+        \quad propagation           & 1.137~ms & 1.138~ms \\
+        \quad queuing + transmission & 0.918~ms & 0.069~ms \\
+        Maximum link load           & 0.999 (8$\to$13) & 0.864 (13$\to$8) \\
+        Links with load above 80\%  & 8 & 2 \\
+        Average number of hops      & 2.64 & 2.62 \\
+    \end{tabular}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{../images/E4b_evolution.jpeg}
+    \caption{Evolution of the MSLS search (seed 1): delay of the greedy randomized solution and of the local optimum of each cycle, and best solution so far (right: zoom).}
+    \label{fig:e4-evol}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{../images/E4b_link_loads.jpeg}
+    \caption{Link loads of solutions A and B, sorted in decreasing order.}
+    \label{fig:e4-loads}
+\end{figure}
+
+\textbf{Comparison with solution A:} The MSLS reduces the average packet delay
+from 2.055 to 1.207~ms, a reduction of 41\% (Table~\ref{tab:e4-ab}), and the
+maximum link load from 0.999 to 0.864. The propagation delay is practically the
+same in both solutions, so the whole gain comes from the queuing delay, which
+drops from 0.918 to 0.069~ms. Surprisingly, this is achieved by changing the
+routes of only 9 of the 272 flows (Table~\ref{tab:e4-routes}). Their new paths
+are 6 to 18~km longer, but they avoid link 8--13 (and link 2--3): the flows
+between nodes 8 or 9 and node 14 now use node 11 instead of node 13, and the
+flows between the two sides of the network use the southern route through nodes
+6, 9, 10 and 12. With slightly longer paths for a few flows, the load is spread
+over more links (Figure~\ref{fig:e4-loads}): the number of links above 80\%
+drops from 8 to 2, and the lightly loaded links carry more traffic.
+
+\begin{table}[H]
+    \centering \small
+    \caption{Flows whose route changed from solution A to solution B.}
+    \label{tab:e4-routes}
+    \begin{tabular}{c|c|ll|ll}
+        Flow & Mb/s & \multicolumn{2}{c|}{Solution A} & \multicolumn{2}{c}{Solution B} \\
+        \hline
+        1$\to$6   & 69 & 1-2-3-6           & 476 km & 1-5-7-6         & 482 km \\
+        6$\to$1   & 60 & 6-3-2-1           & 476 km & 6-7-5-1         & 482 km \\
+        8$\to$14  & 85 & 8-13-14           & 204 km & 8-11-14         & 216 km \\
+        14$\to$8  & 76 & 14-13-8           & 204 km & 14-11-8         & 216 km \\
+        9$\to$14  & 76 & 9-8-13-14         & 305 km & 9-8-11-14       & 317 km \\
+        3$\to$15  & 14 & 3-4-5-7-8-13-15   & 569 km & 3-6-9-10-15     & 575 km \\
+        15$\to$3  & 18 & 15-13-8-7-5-4-3   & 569 km & 15-10-9-6-3     & 575 km \\
+        4$\to$17  & 14 & 4-5-7-8-13-15-17  & 579 km & 4-6-12-16-17    & 597 km \\
+        17$\to$4  & 19 & 17-15-13-8-7-5-4  & 579 km & 17-16-12-6-4    & 597 km \\
+    \end{tabular}
+\end{table}
+
+\textbf{Evolution with the number of cycles:} Figure~\ref{fig:e4-evol} shows
+the behaviour of the two phases of the MSLS. The greedy randomized solutions
+vary widely, from 1.21 to 2.05~ms (mean 1.30~ms). Most are already much better
+than solution A, but in 7 of the 100 cycles the greedy algorithm ends with a
+link at 99.9\% load and a delay close to 2.03~ms. This happens because the
+greedy algorithm is myopic: each flow is routed with the loads of the flows
+already routed, without anticipating the flows that come later, so the last
+flows may have to use a link that has become almost full, and their routes
+are never revised. The local search corrects this: every local optimum lies
+between 1.2073 and 1.2109~ms (a spread of 0.3\%), including those that started from
+the worst greedy solutions, after 2 to 9 moves (5.3 on average). There are,
+however, 24 different local optima, grouped around 1.2100~ms and around
+1.2074~ms, so the result of a single local search depends on the initial
+solution, and multiple starts are useful. The best solution so far improves
+quickly in the first cycles: 1.2075~ms after the first cycle and 1.2073~ms at
+cycle 11, after which it does not change.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{../images/E4b_seeds.jpeg}
+    \caption{Best average packet delay found as a function of the number of cycles, in five independent MSLS runs.}
+    \label{fig:e4-seeds}
+\end{figure}
+
+\begin{table}[H]
+    \centering
+    \caption{Five independent MSLS runs of 100 cycles.}
+    \label{tab:e4-seeds}
+    \begin{tabular}{c|ccc|c|c}
+        & \multicolumn{3}{c|}{Best delay (ms)} & & Greedy starts \\
+        Seed & after 1 cycle & after 10 cycles & after 100 cycles & Found at cycle & at 99.9\% load \\
+        \hline
+        1 & 1.2075 & 1.2074 & 1.2073 & 11 & 7 \\
+        2 & 1.2100 & 1.2075 & 1.2072 & 83 & 5 \\
+        3 & 1.2076 & 1.2067 & \textbf{1.2067} & 7  & 3 \\
+        4 & 1.2100 & 1.2073 & 1.2069 & 24 & 3 \\
+        5 & 1.2101 & 1.2074 & 1.2069 & 51 & 4 \\
+    \end{tabular}
+\end{table}
+
+To check that this behaviour does not depend on the seed, the search was
+repeated with five seeds (Figure~\ref{fig:e4-seeds} and
+Table~\ref{tab:e4-seeds}). All runs follow the same pattern: a large
+improvement in the first 10 cycles, which takes the best delay from about
+1.210 to about 1.207~ms, followed by rare and very small improvements. The best
+solutions of the five runs differ by only 0.05\% (1.2067 to 1.2073~ms), and the
+cycle where the best solution was found varies between 7 and 83, so additional
+cycles may still find slightly better local optima, but with diminishing
+returns. Compared with solution A, all these differences are negligible.
+
+\textbf{Conclusion:} The MSLS heuristic reduces the average packet delay by
+41\% relative to the shortest kilometric path routing, and the maximum link load
+from 99.9\% to 86.4\%. Solution A minimizes the propagation delay, but routing
+all flows on their shortest path concentrates traffic on a few links and makes
+the queuing delay on link 8--13 dominate; rerouting only 9 small or medium flows
+over slightly longer paths removes this bottleneck. Each phase of the MSLS has a
+role: the greedy randomized algorithm gives diverse starting points, which can
+be poor because it is myopic, and the local search brings each of them to a
+local optimum, which in this network is always within 0.3\% of the best
+solution found. Most of the gain is obtained with a few cycles, and more cycles
+give only marginal improvements, so the number of cycles is a trade-off
+between running time and solution quality. Since the problem is not solved
+exactly, there is no guarantee that 1.207~ms is the global optimum, but the
+consistency of the five runs suggests that it is very close to it. Even in
+solution B, two links remain above 80\% load (13$\to$8 and 8$\to$13), which
+leaves little margin for traffic growth; this is addressed in question~(c).
+
 \newpage
 
 % ======================================================================
