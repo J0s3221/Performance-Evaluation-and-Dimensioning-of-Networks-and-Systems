@@ -1,13 +1,37 @@
 # ======================================================================
-# DDRS - Lab 3 - Exercise 1
-# Routing that minimizes the maximum link load (network of Figure 1)
-#   (a) bifurcated routing      -> LP  (x in [0,1])
-#   (b) non-bifurcated routing  -> ILP (x in {0,1})
-# Link-path formulation with proportions (as in "Solution 4" of the
-# teleprob slides), solved with lpSolve.
-# Output: results in the console + 3 figures in ../images/
+# DDRS - Lab 3 - Exercise 1: minimization of the maximum link load
+# ======================================================================
+# WHAT IT DOES
+#   Finds the routing of the 4 flows of Figure 1 that minimizes the maximum
+#   link load r, with the link-path formulation of the course ("Solution 4"
+#   of the teleprob slides), solved with lpSolve:
+#     (a) bifurcated routing      -> LP  (path proportions x in [0,1])
+#     (b) non-bifurcated routing  -> ILP (path proportions x in {0,1})
+#
+# FOLDER LAYOUT (all paths are relative to the scripts folder)
+#   module 3/scripts/         <- our scripts (this file)
+#   module 3/scripts_helper/  <- course scripts given by the professor
+#   module 3/images/          <- figures produced by the scripts
+#                                (created automatically if it does not exist)
+#
+# HOW TO RUN
+#   Requirement: R with the package lpSolve  (install.packages("lpSolve"))
+#   In a terminal, inside the scripts folder:   Rscript E1_MinMaxLoad.R
+#   (in RStudio: set the working directory to the scripts folder and Source)
+#   Running time: about 1 second.
+#
+# OUTPUT
+#   Console: optimal r, value of each variable and traffic/load of each link
+#   Figures: ../images/E1_network.jpeg     network of Figure 1
+#            ../images/E1_routing.jpeg     traffic and load of each link
+#            ../images/E1_link_loads.jpeg  link loads of (a) and (b)
+#
+# EXPECTED RESULTS (report, Exercise 1)
+#   (a) r = 0.45: flow 1 split 1/3 on 1-2-4 and 2/3 on 1-3-4
+#   (b) r = 0.60: flow 1 on 1-3-4, all other flows on their direct link
 # ======================================================================
 library(lpSolve)
+dir.create("../images", showWarnings = FALSE)  # folder for the figures
 
 # ---------------------------------------------------------------- data
 # Flows (Mb/s): b1: 1->4, b2: 2->4, b3: 2->3, b4: 1->3

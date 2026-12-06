@@ -1,10 +1,45 @@
 # ======================================================================
 # DDRS - Lab 3 - Exercise 4b: Multi-Start Local Search (MSLS)
-# This is the course script lsroute_B.R; the lines marked #ADDED record
-# the evolution of the search, save the results and draw the figures.
-# Needs: GreedyRandomized.R (ours, in this folder) and the course files
-#        lsroute_aux.R, shortestpath.R, BuildNeighbour.R, Evaluate.R
-#        (in ../scripts_helper or one of its subfolders)
+# ======================================================================
+# WHAT IT DOES
+#   This is the course script lsroute_B.R (MSLS of Annex I of the guide);
+#   the lines marked #ADDED record the evolution of the search in each
+#   cycle, compare the best solution with solution A (shortest km path),
+#   save the results and draw the figures. 100 cycles, as in lsroute_B.R.
+#
+# FOLDER LAYOUT (all paths are relative to the scripts folder)
+#   module 3/scripts/         <- our scripts (this file)
+#   module 3/scripts_helper/  <- course scripts given by the professor
+#   module 3/images/          <- figures produced by the scripts
+#                                (created automatically if it does not exist)
+#   Course files used (in scripts_helper or one of its subfolders):
+#     lsroute_aux.R, shortestpath.R, BuildNeighbour.R, Evaluate.R
+#   Our file used (in the scripts folder): GreedyRandomized.R
+#
+# HOW TO RUN
+#   In a terminal, inside the scripts folder:
+#     Rscript E4b_MSLS.R        -> seed 1 (main run: figures of the report)
+#     Rscript E4b_MSLS.R 2      -> seed 2 (results file only, no figures)
+#   To reproduce all the results of the report (seeds 1 to 5, then the
+#   comparison of the five runs):
+#     Rscript E4b_MSLS.R; Rscript E4b_MSLS.R 2; Rscript E4b_MSLS.R 3
+#     Rscript E4b_MSLS.R 4; Rscript E4b_MSLS.R 5; Rscript E4b_seeds.R
+#   Running time: about 1.5 minutes per seed.
+#   If the course files are elsewhere, change helperDir below.
+#
+# OUTPUT
+#   Console: average delay and maximum load of each cycle and a summary
+#            (best solution, statistics of the cycles, solutions A and B)
+#   File:    E4b_results_seed<seed>.RData  (used by E4b_seeds.R)
+#   Figures (seed 1 only):
+#            ../images/E4b_evolution.jpeg   evolution of the search
+#            ../images/E4b_link_loads.jpeg  link loads of solutions A and B
+#
+# EXPECTED RESULTS (report, Exercise 4b, seed 1)
+#   Solution A: average delay 2.0546 ms, max load 0.999, 8 links above 80%
+#   Solution B: average delay 1.2073 ms, max load 0.864, 2 links above 80%
+#   Best solution found at cycle 11; local optima between 1.2073 and
+#   1.2109 ms (24 distinct values); 2 to 9 local search moves per cycle
 # ======================================================================
 #ADDED: the course files are in a different folder (scripts_helper);
 #the script looks for lsroute_aux.R inside it (also in subfolders) and

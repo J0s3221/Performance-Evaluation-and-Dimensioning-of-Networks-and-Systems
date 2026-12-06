@@ -1,10 +1,33 @@
 # ======================================================================
-# DDRS - Lab 3 - Exercise 3
-# Shortest path from node 1 to node 4 (network of Figure 1)
-# Node-link formulation (flow conservation), solved with lpSolve.
-# Output: results in the console + 1 figure in ../images/
+# DDRS - Lab 3 - Exercise 3: shortest path from node 1 to node 4
+# ======================================================================
+# WHAT IT DOES
+#   Finds the shortest path from node 1 to node 4 in the network of
+#   Figure 1 (costs c12 = c23 = c34 = 1, c13 = c24 = 5) with the node-link
+#   (flow conservation) formulation, solved with lpSolve as an LP and,
+#   to confirm, with binary variables; checks it by listing all paths.
+#
+# FOLDER LAYOUT (all paths are relative to the scripts folder)
+#   module 3/scripts/         <- our scripts (this file)
+#   module 3/scripts_helper/  <- course scripts given by the professor
+#   module 3/images/          <- figures produced by the scripts
+#                                (created automatically if it does not exist)
+#
+# HOW TO RUN
+#   Requirement: R with the package lpSolve  (install.packages("lpSolve"))
+#   In a terminal, inside the scripts folder:   Rscript E3_ShortestPath.R
+#   Running time: about 1 second.
+#
+# OUTPUT
+#   Console: LP and binary solutions, path length, cost of every path 1->4
+#   Figure:  ../images/E3_shortest_path.jpeg  link costs and shortest path
+#
+# EXPECTED RESULTS (report, Exercise 3)
+#   x12 = x23 = x34 = 1, x13 = x24 = 0: path 1-2-3-4 with length 3
+#   (paths 1-2-4 and 1-3-4 have length 6)
 # ======================================================================
 library(lpSolve)
+dir.create("../images", showWarnings = FALSE)  # folder for the figures
 
 # ---------------------------------------------------------------- data
 # Link costs: c12 = c23 = c34 = 1, c13 = c24 = 5

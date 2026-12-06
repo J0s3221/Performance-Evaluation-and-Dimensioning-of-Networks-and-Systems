@@ -1,3 +1,16 @@
+# ======================================================================
+# DDRS - Lab 3 - Exercise 4b: greedy randomized construction (our code)
+# ======================================================================
+# Function GreedyRandomized(R, Tr, L, Mu), called in each cycle of the MSLS
+# (lsroute_B.R / E4b_MSLS.R) to build an initial solution.
+# This file only defines the function: it is not run on its own. It is
+# loaded by E4b_MSLS.R with source("GreedyRandomized.R"), so it must be in
+# the same folder (scripts). It uses ShortestPath() of shortestpath.R.
+#   Inputs:  R  topology matrix, Tr traffic matrix (Mb/s),
+#            L  link lengths (km), Mu link capacity (packets/s)
+#   Output:  list with the route (sequence of nodes) of each OD pair, in the
+#            same order as lsroute_A.R (i = 1..17, j = 1..17, i != j)
+# ======================================================================
 GreedyRandomized=function(R,Tr,L,Mu) {
   #Builds a routing solution from scratch with a greedy randomized strategy:
   #the flows are processed in a random order, and each flow is routed on the

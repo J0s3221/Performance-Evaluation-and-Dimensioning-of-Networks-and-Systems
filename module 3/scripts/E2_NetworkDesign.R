@@ -1,13 +1,38 @@
 # ======================================================================
-# DDRS - Lab 3 - Exercise 2
-# Network design: link capacities + routing of minimum cost
-#   Capacity installed in modules of alpha = 2 Mb/s, xi = 1000 euros each
-#   (a) bifurcated routing      -> x in [0,1], y integer   (MILP)
-#   (b) non-bifurcated routing  -> x in {0,1}, y integer   (ILP)
-# Link-path formulation (as in the "Network design" slides), lpSolve.
-# Output: results in the console + 1 figure in ../images/
+# DDRS - Lab 3 - Exercise 2: network design (capacities + routing)
+# ======================================================================
+# WHAT IT DOES
+#   Finds the link capacities and routes of minimum cost for the network
+#   of Figure 1, with capacity installed in modules of alpha = 2 Mb/s that
+#   cost xi = 1000 euros each (link-path formulation of the "Network
+#   design" slides), solved with lpSolve:
+#     (a) bifurcated routing      -> x in [0,1], y integer   (MILP)
+#     (b) non-bifurcated routing  -> x in {0,1}, y integer   (ILP)
+#   It also prints the lower bound used in the report (cut argument).
+#
+# FOLDER LAYOUT (all paths are relative to the scripts folder)
+#   module 3/scripts/         <- our scripts (this file)
+#   module 3/scripts_helper/  <- course scripts given by the professor
+#   module 3/images/          <- figures produced by the scripts
+#                                (created automatically if it does not exist)
+#
+# HOW TO RUN
+#   Requirement: R with the package lpSolve  (install.packages("lpSolve"))
+#   In a terminal, inside the scripts folder:   Rscript E2_NetworkDesign.R
+#   Running time: about 1 second.
+#
+# OUTPUT
+#   Console: minimum cost, value of each variable, modules/capacity/traffic
+#            of each link, and the lower bound on the number of modules
+#   Figure:  ../images/E2_design.jpeg  installed modules and traffic per link
+#
+# EXPECTED RESULTS (report, Exercise 2)
+#   (a) 10 modules = 10000 euros  (modules on 1-2,1-3,2-3,2-4,3-4: 2,1,3,3,1)
+#   (b) 10 modules = 10000 euros  (modules: 3,0,3,4,0)
+#   Lower bound: 3 + 4 + 3 = 10 modules
 # ======================================================================
 library(lpSolve)
+dir.create("../images", showWarnings = FALSE)  # folder for the figures
 
 # ---------------------------------------------------------------- data
 b     <- c(4.5, 2.5, 4.5, 1.5)   # flows (Mb/s): 1->4, 2->4, 2->3, 1->3
