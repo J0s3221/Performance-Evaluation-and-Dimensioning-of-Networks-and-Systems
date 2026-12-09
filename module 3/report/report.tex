@@ -854,6 +854,119 @@ consistency of the five runs suggests that it is very close to it. Even in
 solution B, two links remain above 80\% load (13$\to$8 and 8$\to$13), which
 leaves little margin for traffic growth; this is addressed in question~(c).
 
+\subsubsection{(c) Maximum link load below 70\%}
+
+\textbf{Objective:} Using the MSLS procedure of question~(b), find a routing
+that minimizes the average packet delay with all link loads below 70\%,
+increasing link capacities only where needed and adding the least possible
+capacity.
+
+\textbf{Analysis of the Rates matrix:} In solution~B, 16 of the 54 links are
+above 70\% (Figure~\ref{fig:e4c-loads}), led by 13$\to$8 (86.4\%), 8$\to$13
+(81.0\%) and 2$\to$3 (79.3\%). Keeping the routes of solution~B, these 16 links
+would need a total of 1742~Mb/s of additional capacity. Rerouting can avoid most
+of it, but the 70\% target is very tight in this network. Node~14 originates
+1365~Mb/s and has only two outgoing links (to nodes 11 and 13), so even if its
+traffic were split perfectly, the average load of these two links would be
+$1365/2000=68.25\%$. Since each flow uses a single LSP and node~14 sends flows of
+up to 280~Mb/s, the traffic cannot be divided in arbitrary proportions, and
+some links around node~14 inevitably end up close to or above 70\%.
+
+\textbf{Approach:} The script \texttt{E4c\_MSLS70.R} reuses the MSLS of
+\texttt{lsroute\_B.R}, with the same \texttt{GreedyRandomized()},
+\texttt{BuildNeighbour()} and \texttt{ShortestPath()}, in two steps:
+\begin{enumerate}
+    \item \textbf{Step 1 (where to add capacity):} with all links at 1~Gb/s, the
+    MSLS (10 cycles) compares solutions first by the \emph{excess}, i.e.\ the
+    total traffic above 70\% of the link capacities, and only then by the average
+    delay. Two changes to the MSLS of question~(b) implement this: the function
+    \texttt{Evaluate70()} replaces \texttt{Evaluate()} (it computes the same
+    delay and maximum load, and also the excess), and \texttt{BuildNeighbour()}
+    receives 70\% of the link capacities, so that the rerouted flow sees the
+    links above 70\% as full and avoids them. In the best routing found, each link
+    that is still at or above 70\% gets the smallest capacity, in Mb/s, that puts
+    its load strictly below 70\%: $C_{ij}=\lfloor y_{ij}/0.7\rfloor+1$, where
+    $y_{ij}$ is its traffic in Mb/s.
+    \item \textbf{Step 2 (minimize the delay):} with the new capacities, the
+    MSLS (10 cycles) is run again with the same objective. The first cycle starts
+    from the routing of step~1, which is now feasible, so the final solution is
+    guaranteed to have all loads below 70\%; the other cycles start from greedy
+    randomized solutions and may find feasible routings with lower delay.
+\end{enumerate}
+The script takes about 3~minutes.
+
+\textbf{Results:} Step~1 reduced the excess from 103~Mb/s (first cycle) to
+31~Mb/s, in a routing where only three links are at or above 70\%. Their
+capacities were increased as shown in Table~\ref{tab:e4c-cap}, a total of
+\textbf{45~Mb/s on 3 links}, i.e.\ 0.08\% of the 54~Gb/s of the network, and
+39 times less than keeping the routes of solution~B.
+
+\begin{table}[H]
+    \centering
+    \caption{Links at or above 70\% in the best routing of step 1 and their new capacity.}
+    \label{tab:e4c-cap}
+    \begin{tabular}{c|c|c|c|c}
+        Link & Traffic & Load at 1 Gb/s & New capacity & New load \\
+        \hline
+        2$\to$3   & 723 Mb/s & 72.3\% & 1033 Mb/s (+33) & 69.99\% \\
+        14$\to$13 & 706 Mb/s & 70.6\% & 1009 Mb/s (+9)  & 69.97\% \\
+        13$\to$14 & 702 Mb/s & 70.2\% & 1003 Mb/s (+3)  & 69.99\% \\
+        \hline
+        Total     &          &        & +45 Mb/s        & \\
+    \end{tabular}
+\end{table}
+
+\begin{table}[H]
+    \centering
+    \caption{Solution B of question (b) and solution of question (c).}
+    \label{tab:e4c-summary}
+    \begin{tabular}{l|cc}
+        & Solution B (4b) & Solution 4c \\
+        \hline
+        Capacity added              & 0        & 45 Mb/s (3 links) \\
+        Maximum link load           & 86.4\%   & \textbf{69.99\%} \\
+        Links above 70\%            & 16       & 0 \\
+        Average packet delay        & 1.207~ms & 1.238~ms \\
+        \quad propagation           & 1.138~ms & 1.182~ms \\
+        \quad queuing + transmission & 0.069~ms & 0.057~ms \\
+        Average number of hops      & 2.62     & 2.69 \\
+        Routes different from solution B & -- & 23 of 272 \\
+    \end{tabular}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{../images/E4c_loads.jpeg}
+    \caption{Link loads of solution B of question (b) (1~Gb/s links) and of the solution of question (c), sorted in decreasing order.}
+    \label{fig:e4c-loads}
+\end{figure}
+
+In step~2, the best solution was the one of the first cycle, i.e.\ the routing
+of step~1 improved by the local search: all links are below 70\% (maximum
+69.99\%) and the average delay is \textbf{1.238~ms} (Table~\ref{tab:e4c-summary}).
+None of the other nine cycles reached a feasible routing: with capacities sized
+for a specific routing, almost all the slack of the network is used, and a
+random start rarely ends in a routing that fits.
+
+\textbf{Conclusion:} With only 45~Mb/s of additional capacity, on links 2$\to$3,
+14$\to$13 and 13$\to$14, the MSLS finds a routing with all link loads below
+70\%, compared with the 1742~Mb/s needed if the routes of solution~B were kept:
+rerouting is much cheaper than adding capacity. The price is a 2.6\% higher
+average delay than in solution~B (1.238 vs.\ 1.207~ms), because 23 flows are
+moved away from the most loaded links onto longer paths: the propagation delay
+increases by 0.044~ms, while the queuing delay actually decreases, since no link
+is heavily loaded. Minimizing the delay and limiting the maximum load are
+therefore partly conflicting objectives, and the 70\% constraint, which leaves
+a 30\% margin for traffic fluctuations and failures, is paid with a small
+increase of the delay. The load distribution of Figure~\ref{fig:e4c-loads} also
+shows that the network becomes very balanced, with 12 links between 69\% and
+70\%: with so little added capacity, the solution has no slack, and any
+traffic growth would require new capacity, especially around node~14, which is the
+structural bottleneck of the network. Since the MSLS is a heuristic, 45~Mb/s is
+the least capacity found by the procedure, not a proven minimum: a more
+thorough search (more cycles, or neighbourhoods that move flows to paths other
+than the minimum delay path) could reduce it further.
+
 \newpage
 
 % ======================================================================

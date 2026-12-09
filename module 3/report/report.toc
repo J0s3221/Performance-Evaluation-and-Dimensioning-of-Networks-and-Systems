@@ -8,5 +8,6 @@
 \contentsline {subsection}{\numberline {3.1}Exercise 4: Routing in an MPLS network}{12}{subsection.3.1}%
 \contentsline {subsubsection}{\numberline {3.1.1}(a) Solution A: shortest kilometric path}{12}{subsubsection.3.1.1}%
 \contentsline {subsubsection}{\numberline {3.1.2}(b) Solution B: Multi-Start Local Search}{12}{subsubsection.3.1.2}%
-\contentsline {section}{\numberline {4}C. Replica placement}{18}{section.4}%
-\contentsline {section}{\numberline {5}D. Cost models}{19}{section.5}%
+\contentsline {subsubsection}{\numberline {3.1.3}(c) Maximum link load below 70\%}{17}{subsubsection.3.1.3}%
+\contentsline {section}{\numberline {4}C. Replica placement}{20}{section.4}%
+\contentsline {section}{\numberline {5}D. Cost models}{21}{section.5}%
