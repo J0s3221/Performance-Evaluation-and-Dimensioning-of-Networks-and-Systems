@@ -1,13 +1,14 @@
-Order=sample(numRoutes) #Random order for processing the flows
-for (r in Order) {
-  o=Origins[r]; d=Destinations[r] #Origin and destination of the flow
-  DelSys=1/(Mu-Rates);DelSys[DelSys<0]=Inf #M/M/1 delay (Inf if overloaded)
-  LinkDelays=DelSys+L*1e3/3e8 #Link average delays (queuing + propagation)
-  LinkDelays[R==0]=Inf #Infinite cost if there is no link
-  RouteCost=ShortestPath(LinkDelays,o,d) #Path of minimum delay (Dijkstra)
-  thisRoute=RouteCost[-length(RouteCost)]
-  Routes[[r]]=thisRoute #Stores the route
-  ODRate=Tr[o,d]*1e6/8e3 #Rate of the flow in packets/second
-  for (k in 1:(length(thisRoute)-1)) #Installs the rate of the flow in its links
-    Rates[thisRoute[k],thisRoute[k+1]]=Rates[thisRoute[k],thisRoute[k+1]]+ODRate
+G=function(i,j) numVars_Z+(i-1)*numNodes+j #Column of variable g_ij
+C=c(rep(0,numVars_Z),as.vector(t(Delays))) #Objective: sum of d_ij g_ij
+A=matrix(0,nrow=numConstraints,ncol=numVars)
+cd=rep("",numConstraints); B=rep(0,numConstraints)
+A[1,1:numVars_Z]=1; cd[1]="="; B[1]=numServers      #Number of servers
+for (i in 1:numNodes) {                             #One server per node
+  A[1+i,G(i,1:numNodes)]=1; cd[1+i]="="; B[1+i]=1
 }
+row=1+numNodes
+for (i in 1:numNodes) for (j in 1:numNodes) {       #g_ij - z_j <= 0
+  row=row+1; A[row,G(i,j)]=1; A[row,j]=-1; cd[row]="<="; B[row]=0
+}
+optimum=lp(direction="min",objective.in=C,const.mat=A,const.dir=cd,
+           const.rhs=B,all.bin=TRUE)

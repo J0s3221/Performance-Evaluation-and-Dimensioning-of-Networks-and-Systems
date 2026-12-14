@@ -9,5 +9,6 @@
 \contentsline {subsubsection}{\numberline {3.1.1}(a) Solution A: shortest kilometric path}{12}{subsubsection.3.1.1}%
 \contentsline {subsubsection}{\numberline {3.1.2}(b) Solution B: Multi-Start Local Search}{12}{subsubsection.3.1.2}%
 \contentsline {subsubsection}{\numberline {3.1.3}(c) Maximum link load below 70\%}{17}{subsubsection.3.1.3}%
-\contentsline {section}{\numberline {4}C. Replica placement}{20}{section.4}%
-\contentsline {section}{\numberline {5}D. Cost models}{21}{section.5}%
+\contentsline {section}{\numberline {4}C. Replica placement}{22}{section.4}%
+\contentsline {subsection}{\numberline {4.1}Exercise 5: Optimal server locations}{22}{subsection.4.1}%
+\contentsline {section}{\numberline {5}D. Cost models}{26}{section.5}%

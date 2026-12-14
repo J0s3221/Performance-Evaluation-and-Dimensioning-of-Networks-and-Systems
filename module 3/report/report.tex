@@ -857,64 +857,156 @@ leaves little margin for traffic growth; this is addressed in question~(c).
 \subsubsection{(c) Maximum link load below 70\%}
 
 \textbf{Objective:} Using the MSLS procedure of question~(b), find a routing
-that minimizes the average packet delay with all link loads below 70\%,
-increasing link capacities only where needed and adding the least possible
-capacity.
+that minimizes the average packet delay with all link loads below 70\%, only
+increasing link capacities and adding the least possible capacity.
 
-\textbf{Analysis of the Rates matrix:} In solution~B, 16 of the 54 links are
-above 70\% (Figure~\ref{fig:e4c-loads}), led by 13$\to$8 (86.4\%), 8$\to$13
-(81.0\%) and 2$\to$3 (79.3\%). Keeping the routes of solution~B, these 16 links
-would need a total of 1742~Mb/s of additional capacity. Rerouting can avoid most
-of it, but the 70\% target is very tight in this network. Node~14 originates
-1365~Mb/s and has only two outgoing links (to nodes 11 and 13), so even if its
-traffic were split perfectly, the average load of these two links would be
-$1365/2000=68.25\%$. Since each flow uses a single LSP and node~14 sends flows of
-up to 280~Mb/s, the traffic cannot be divided in arbitrary proportions, and
-some links around node~14 inevitably end up close to or above 70\%.
+\textbf{Analysis of the Rates matrix:} In solution~B, 16 of the 54 links have a
+load at or above 70\% (Figure~\ref{fig:e4c-loads}), led by 13$\to$8 (86.4\%).
+With all links at 1~Gb/s, the MSLS cannot meet the target, so capacity must be
+added.
 
-\textbf{Approach:} The script \texttt{E4c\_MSLS70.R} reuses the MSLS of
-\texttt{lsroute\_B.R}, with the same \texttt{GreedyRandomized()},
-\texttt{BuildNeighbour()} and \texttt{ShortestPath()}, in two steps:
+\textbf{Approach:} We followed the method explained in class, which is
+implemented in the script \texttt{E4c\_\allowbreak UniformIncrement.R}:
 \begin{enumerate}
-    \item \textbf{Step 1 (where to add capacity):} with all links at 1~Gb/s, the
-    MSLS (10 cycles) compares solutions first by the \emph{excess}, i.e.\ the
-    total traffic above 70\% of the link capacities, and only then by the average
-    delay. Two changes to the MSLS of question~(b) implement this: the function
-    \texttt{Evaluate70()} replaces \texttt{Evaluate()} (it computes the same
-    delay and maximum load, and also the excess), and \texttt{BuildNeighbour()}
-    receives 70\% of the link capacities, so that the rerouted flow sees the
-    links above 70\% as full and avoids them. In the best routing found, each link
-    that is still at or above 70\% gets the smallest capacity, in Mb/s, that puts
-    its load strictly below 70\%: $C_{ij}=\lfloor y_{ij}/0.7\rfloor+1$, where
-    $y_{ij}$ is its traffic in Mb/s.
-    \item \textbf{Step 2 (minimize the delay):} with the new capacities, the
-    MSLS (10 cycles) is run again with the same objective. The first cycle starts
-    from the routing of step~1, which is now feasible, so the final solution is
-    guaranteed to have all loads below 70\%; the other cycles start from greedy
-    randomized solutions and may find feasible routings with lower delay.
+    \item All links get the same capacity increment $\Delta$ over 1~Gb/s, i.e.\
+    $C_{ij}=1000+\Delta$~Mb/s.
+    \item The MSLS of question~(b), which minimizes the average delay with
+    the same functions (\texttt{GreedyRandomized()},
+    \texttt{BuildNeighbour()}, \texttt{Evaluate()}), gives the best routing for these capacities and its maximum link
+    load.
+    \item $\Delta$ is decreased, equally on all links, down to the smallest value
+    $\Delta^*$ for which the maximum link load is still below 70\%.
+    \item In the routing obtained with $\Delta^*$, the links that need the extra
+    capacity keep it, and the other links go back to 1000~Mb/s.
 \end{enumerate}
-The script takes about 3~minutes.
+The MSLS minimizes the delay, not the maximum load, so the maximum load is not
+necessarily a monotonic function of $\Delta$: a larger capacity can lead the
+MSLS to a different routing with a higher maximum load. To avoid missing the
+smallest feasible value, all runs use the same seed (1) and the same number of
+cycles (10), so that they differ only in the capacities, and $\Delta$ is
+scanned in two phases: a coarse scan from 0 to 600~Mb/s in steps of 10~Mb/s,
+and then a fine scan of \emph{every} integer value from 0 up to the smallest
+feasible value of the coarse scan. This gives 430 MSLS runs, which are
+independent and are run in parallel (about 20~minutes on 10 cores).
 
-\textbf{Results:} Step~1 reduced the excess from 103~Mb/s (first cycle) to
-31~Mb/s, in a routing where only three links are at or above 70\%. Their
-capacities were increased as shown in Table~\ref{tab:e4c-cap}, a total of
-\textbf{45~Mb/s on 3 links}, i.e.\ 0.08\% of the 54~Gb/s of the network, and
-39 times less than keeping the routes of solution~B.
+In step~4, all 54 links carry some traffic in the routing of $\Delta^*$ (at
+least 66~Mb/s), so, taken literally, no link could go back to 1000~Mb/s. We
+therefore considered that a link needs the increment when its traffic is
+700~Mb/s or more, since at 1000~Mb/s its load would not be below 70\%; the
+links with less than 700~Mb/s go back to 1000~Mb/s. Finally, the MSLS is run
+again (same seed and cycles) with these final capacities, which are now
+different per link, to check that the routing and the 70\% limit are kept.
+
+\textbf{Results of the scan:} Figure~\ref{fig:e4c-scan} shows the maximum link
+load of the MSLS solution for all values of $\Delta$ tested, and
+Table~\ref{tab:e4c-scan} a selection of them, including the points where the
+maximum load increases with $\Delta$.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{../images/E4c_increment_scan.jpeg}
+    \caption{Maximum link load of the MSLS solution as a function of the increment $\Delta$ added to all links (430 values; right: zoom around $\Delta^*$).}
+    \label{fig:e4c-scan}
+\end{figure}
 
 \begin{table}[H]
-    \centering
-    \caption{Links at or above 70\% in the best routing of step 1 and their new capacity.}
-    \label{tab:e4c-cap}
+    \centering \small
+    \caption{MSLS solution for some of the increments tested (seed 1, 10 cycles; all links at $1000+\Delta$~Mb/s). The traffic of the most loaded link is (max load)$\times(1000+\Delta)$.}
+    \label{tab:e4c-scan}
     \begin{tabular}{c|c|c|c|c}
-        Link & Traffic & Load at 1 Gb/s & New capacity & New load \\
+        $\Delta$ (Mb/s) & Max load & Traffic of most loaded link & Average delay & Below 70\%? \\
         \hline
-        2$\to$3   & 723 Mb/s & 72.3\% & 1033 Mb/s (+33) & 69.99\% \\
-        14$\to$13 & 706 Mb/s & 70.6\% & 1009 Mb/s (+9)  & 69.97\% \\
-        13$\to$14 & 702 Mb/s & 70.2\% & 1003 Mb/s (+3)  & 69.99\% \\
-        \hline
-        Total     &          &        & +45 Mb/s        & \\
+        0   & 86.60\% & 866 Mb/s & 1.2074 ms & no \\
+        22  & 84.74\% & 866 Mb/s & 1.2021 ms & no \\
+        23  & 86.61\% & 886 Mb/s & 1.2035 ms & no \\
+        76  & 82.34\% & 886 Mb/s & 1.1932 ms & no \\
+        77  & 87.28\% & 940 Mb/s & 1.1953 ms & no \\
+        127 & 83.41\% & 940 Mb/s & 1.1873 ms & no \\
+        128 & 86.08\% & 971 Mb/s & 1.1891 ms & no \\
+        200 & 80.92\% & 971 Mb/s & 1.1805 ms & no \\
+        244 & 78.05\% & 971 Mb/s & 1.1766 ms & no \\
+        245 & 79.12\% & 985 Mb/s & 1.1768 ms & no \\
+        300 & 75.77\% & 985 Mb/s & 1.1726 ms & no \\
+        400 & 70.36\% & 985 Mb/s & 1.1670 ms & no \\
+        406 & 70.06\% & 985 Mb/s & 1.1667 ms & no \\
+        407 & 70.007\% & 985 Mb/s & 1.1667 ms & no \\
+        \textbf{408} & \textbf{69.96\%} & 985 Mb/s & \textbf{1.1666 ms} & \textbf{yes} \\
+        409 & 69.91\% & 985 Mb/s & 1.1666 ms & yes \\
+        410 & 69.86\% & 985 Mb/s & 1.1665 ms & yes \\
+        500 & 65.67\% & 985 Mb/s & 1.1630 ms & yes \\
+        600 & 62.44\% & 999 Mb/s & 1.1600 ms & yes \\
     \end{tabular}
 \end{table}
+
+The maximum load is clearly not monotonic for small increments: it jumps up at
+$\Delta=23$, 77, 128 and 245~Mb/s (and also at 11 and 93~Mb/s). In each of these
+jumps the larger capacity reduces the queuing delay, so the MSLS moves one
+more flow back to its shortest kilometric path (the number of routes equal to
+those of solution~A of question~(a) grows from 263 at $\Delta=22$ to 264, 266,
+267 and 270 at $\Delta=23$, 77, 128 and 245~Mb/s), and these paths concentrate
+traffic on link 8--13, as in solution~A. The most loaded link is always one of
+the two directions of link 8--13, and its traffic goes from 866 to 886, 940,
+971 and 985~Mb/s. The script does not keep the routings of every run; these
+numbers were obtained by running the MSLS again for the values around each
+jump. Between jumps the routing
+does not change and the maximum load decreases as $985/(1000+\Delta)$. From
+$\Delta=245$ to 580~Mb/s the most loaded link always carries 985~Mb/s, so the
+smallest feasible increment is the smallest integer with
+$985/(1000+\Delta)<0.7$, i.e.\ $1000+\Delta>1407.1$:
+\[
+\Delta^*=\mathbf{408~Mb/s}\quad(\text{max load } 69.96\%,\ \text{average delay } 1.1666~\text{ms}).
+\]
+In the fine scan, no value below 408~Mb/s gives a load below 70\% (the closest
+is 407~Mb/s, with 70.007\%), and only 408, 409 and 410~Mb/s are feasible in
+$[0,410]$, so the jumps do not hide a smaller feasible increment.
+
+\textbf{Final capacities:} In the routing of $\Delta^*$, 15 links carry 700~Mb/s
+or more and keep the capacity of 1408~Mb/s (Table~\ref{tab:e4c-cap}); the other
+39 links go back to 1000~Mb/s.
+
+\begin{table}[H]
+    \centering \small
+    \caption{Links that keep the increment (traffic $\ge 700$~Mb/s in the routing of $\Delta^*=408$~Mb/s).}
+    \label{tab:e4c-cap}
+    \begin{tabular}{c|c|c|c|c}
+        Link & Traffic & Load at 1000 Mb/s & Final capacity & Final load \\
+        \hline
+        8$\to$13  & 985 Mb/s & 98.5\% & 1408 Mb/s (+408) & 69.96\% \\
+        13$\to$8  & 959 Mb/s & 95.9\% & 1408 Mb/s (+408) & 68.11\% \\
+        2$\to$3   & 862 Mb/s & 86.2\% & 1408 Mb/s (+408) & 61.22\% \\
+        13$\to$14 & 851 Mb/s & 85.1\% & 1408 Mb/s (+408) & 60.44\% \\
+        3$\to$6   & 842 Mb/s & 84.2\% & 1408 Mb/s (+408) & 59.80\% \\
+        14$\to$13 & 820 Mb/s & 82.0\% & 1408 Mb/s (+408) & 58.24\% \\
+        6$\to$3   & 814 Mb/s & 81.4\% & 1408 Mb/s (+408) & 57.81\% \\
+        8$\to$7   & 809 Mb/s & 80.9\% & 1408 Mb/s (+408) & 57.46\% \\
+        7$\to$8   & 804 Mb/s & 80.4\% & 1408 Mb/s (+408) & 57.10\% \\
+        3$\to$2   & 796 Mb/s & 79.6\% & 1408 Mb/s (+408) & 56.53\% \\
+        8$\to$9   & 789 Mb/s & 78.9\% & 1408 Mb/s (+408) & 56.04\% \\
+        9$\to$8   & 787 Mb/s & 78.7\% & 1408 Mb/s (+408) & 55.89\% \\
+        9$\to$6   & 772 Mb/s & 77.2\% & 1408 Mb/s (+408) & 54.83\% \\
+        6$\to$9   & 755 Mb/s & 75.5\% & 1408 Mb/s (+408) & 53.62\% \\
+        7$\to$5   & 748 Mb/s & 74.8\% & 1408 Mb/s (+408) & 53.12\% \\
+        \hline
+        Total     &          &        & \textbf{+6120 Mb/s} & \\
+    \end{tabular}
+\end{table}
+
+The total capacity added is $15\times408=\mathbf{6120~Mb/s}$, i.e.\ 11.3\% of
+the 54~Gb/s of the network, instead of the $54\times408=22\,032$~Mb/s of the
+uniform increment. With these capacities, the routing of $\Delta^*$ has an
+average delay of 1.1770~ms (slightly more than with all links at 1408~Mb/s,
+since 39 links have less capacity) and a maximum load of 69.96\%: the links that
+went back to 1000~Mb/s all carry less than 700~Mb/s, the most loaded being
+5$\to$2 (69.0\%) and 5$\to$7 (68.0\%).
+
+\textbf{Check with the final capacities:} Running the MSLS again with the final
+capacities (same seed and number of cycles), the solution has exactly the same
+272 routes as the routing of $\Delta^*$, with an average delay of 1.1770~ms and a
+maximum load of 69.96\% (link 8$\to$13). The routing is therefore stable: with
+the reduced capacities, the MSLS does not move flows to the links that went back
+to 1000~Mb/s, and the maximum load stays below 70\%.
+
+\textbf{Comparison with solution B:}
 
 \begin{table}[H]
     \centering
@@ -923,54 +1015,248 @@ capacities were increased as shown in Table~\ref{tab:e4c-cap}, a total of
     \begin{tabular}{l|cc}
         & Solution B (4b) & Solution 4c \\
         \hline
-        Capacity added              & 0        & 45 Mb/s (3 links) \\
-        Maximum link load           & 86.4\%   & \textbf{69.99\%} \\
-        Links above 70\%            & 16       & 0 \\
-        Average packet delay        & 1.207~ms & 1.238~ms \\
-        \quad propagation           & 1.138~ms & 1.182~ms \\
-        \quad queuing + transmission & 0.069~ms & 0.057~ms \\
-        Average number of hops      & 2.62     & 2.69 \\
-        Routes different from solution B & -- & 23 of 272 \\
+        Capacity added              & 0        & 6120 Mb/s (15 links) \\
+        Maximum link load           & 86.4\%   & \textbf{69.96\%} \\
+        Links at or above 70\%      & 16       & 0 \\
+        Average packet delay        & 1.207~ms & \textbf{1.177~ms} \\
+        \quad propagation           & 1.138~ms & 1.137~ms \\
+        \quad queuing + transmission & 0.069~ms & 0.040~ms \\
+        Average number of hops      & 2.62     & 2.63 \\
+        Routes different from solution B & -- & 7 of 272 \\
     \end{tabular}
 \end{table}
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.8\textwidth]{../images/E4c_loads.jpeg}
-    \caption{Link loads of solution B of question (b) (1~Gb/s links) and of the solution of question (c), sorted in decreasing order.}
+    \includegraphics[width=0.8\textwidth]{../images/E4c_increment_loads.jpeg}
+    \caption{Link loads of solution B of question (b) (1~Gb/s links) and of the solution of question (c) (final capacities), sorted in decreasing order.}
     \label{fig:e4c-loads}
 \end{figure}
 
-In step~2, the best solution was the one of the first cycle, i.e.\ the routing
-of step~1 improved by the local search: all links are below 70\% (maximum
-69.99\%) and the average delay is \textbf{1.238~ms} (Table~\ref{tab:e4c-summary}).
-None of the other nine cycles reached a feasible routing: with capacities sized
-for a specific routing, almost all the slack of the network is used, and a
-random start rarely ends in a routing that fits.
+The solution of question~(c) meets the 70\% limit on all links
+(Figure~\ref{fig:e4c-loads}) and also has a lower average delay than solution~B
+(1.177 vs.\ 1.207~ms, $-2.5\%$, Table~\ref{tab:e4c-summary}). The propagation
+delay is practically the same, and the whole gain comes from the queuing delay,
+which drops from 0.069 to 0.040~ms because the most loaded links now have
+1408~Mb/s. Only 7 of the 272 routes differ from solution~B: with more capacity
+on the central links (8--13, 7--8, 8--9, 6--9, 2--3, 3--6, 13--14), the MSLS
+keeps most flows on the same short paths and simply lets these links carry
+more traffic. Four links are between 68\% and 70\% (8$\to$13, 5$\to$2,
+13$\to$8 and 5$\to$7), and the next one is at 64.9\%.
 
-\textbf{Conclusion:} With only 45~Mb/s of additional capacity, on links 2$\to$3,
-14$\to$13 and 13$\to$14, the MSLS finds a routing with all link loads below
-70\%, compared with the 1742~Mb/s needed if the routes of solution~B were kept:
-rerouting is much cheaper than adding capacity. The price is a 2.6\% higher
-average delay than in solution~B (1.238 vs.\ 1.207~ms), because 23 flows are
-moved away from the most loaded links onto longer paths: the propagation delay
-increases by 0.044~ms, while the queuing delay actually decreases, since no link
-is heavily loaded. Minimizing the delay and limiting the maximum load are
-therefore partly conflicting objectives, and the 70\% constraint, which leaves
-a 30\% margin for traffic fluctuations and failures, is paid with a small
-increase of the delay. The load distribution of Figure~\ref{fig:e4c-loads} also
-shows that the network becomes very balanced, with 12 links between 69\% and
-70\%: with so little added capacity, the solution has no slack, and any
-traffic growth would require new capacity, especially around node~14, which is the
-structural bottleneck of the network. Since the MSLS is a heuristic, 45~Mb/s is
-the least capacity found by the procedure, not a proven minimum: a more
-thorough search (more cycles, or neighbourhoods that move flows to paths other
-than the minimum delay path) could reduce it further.
+\textbf{Conclusion:} With the method explained in class, the smallest uniform
+increment that keeps the maximum load of the MSLS solution below 70\% is
+408~Mb/s, determined by link 8$\to$13, which carries 985~Mb/s in the routing
+found by the MSLS for all $\Delta$ between 245 and 580~Mb/s. Keeping the
+increment only on the 15 links with 700~Mb/s or more, the network needs
+6120~Mb/s of additional capacity, and the MSLS run with the final capacities
+confirms the routing and the 70\% limit. The added capacity also reduces the
+average delay by 2.5\% relative to solution~B. The scan shows that, since the
+MSLS minimizes the delay and not the maximum load, the maximum load can increase
+when capacity is added, because the extra capacity attracts flows back to their
+shortest paths; this is why every integer value had to be tested and why all
+runs used the same seed and number of cycles. Since the increment is the same
+on all the links that keep it, the capacity added is fixed by the most loaded
+link: the other 14 links end with loads between 53\% and 68\%, so part of the
+6120~Mb/s is not strictly needed for the 70\% limit. As in question~(b), the
+MSLS is a heuristic, so these values are the ones found by the procedure with
+this seed and number of cycles, not a proven optimum.
 
 \newpage
 
 % ======================================================================
 \section{C. Replica placement}\label{sec:C}
+
+\subsection{Exercise 5: Optimal server locations}
+
+\textbf{Objective:} In the ISP network of Exercise~4 (Figure~2 of the guide),
+determine the optimal locations of the replica servers, considering that the
+link delays are proportional to their kilometric length, for 1, 2, 3, 4 and 5
+server locations, and analyse how the optimal solution varies with the number
+of servers. The script must work for any number of servers and must be tested
+with a simple example that can be solved by hand.
+
+\textbf{Formulation:} Each node $i$ ($i=1,\dots,N$) sends its requests to one
+server, and the delay between node $i$ and a server at node $j$ is the delay of
+the shortest path between them. Since the link delays are proportional to the
+link lengths, we use the length $d_{ij}$ (in km) of the shortest path from $i$
+to $j$, computed with Dijkstra's algorithm (\texttt{ShortestPath()}), with
+$d_{ii}=0$. We use the formulation of the course with two types of binary
+variables: $z_j=1$ if a server is placed at node $j$, and $g_{ij}=1$ if node $i$
+is served by the server at node $j$. With $K$ servers, the problem is:
+\begin{align*}
+    \min\quad & F = \sum_{i=1}^{N}\sum_{j=1}^{N} d_{ij}\,g_{ij} \\
+    \text{s.t.}\quad
+    & \sum_{j=1}^{N} z_j = K
+        && \text{(number of servers)}\\
+    & \sum_{j=1}^{N} g_{ij} = 1, \quad i=1,\dots,N
+        && \text{(each node is served by one server)}\\
+    & g_{ij} \le z_j, \quad i,j=1,\dots,N
+        && \text{(only nodes with a server can serve)}\\
+    & z_j,\ g_{ij}\in\{0,1\}.
+\end{align*}
+The objective is the sum, over all nodes, of the distance to the server that
+serves it (equivalently, $N$ times the average distance). The optimal
+assignment is not imposed: since $d_{ij}\ge0$, at the optimum each node is
+served by its closest server. A server node serves itself at zero cost
+($g_{jj}=1$, $d_{jj}=0$). With $N$ nodes, there are $N+N^2$ variables and
+$1+N+N^2$ constraints, i.e.\ 306 variables and 307 constraints for the ISP
+network ($N=17$), which are the numbers already defined in
+\texttt{repplacement\_inc.R}.
+
+\textbf{Implementation:} The script \texttt{E5\_ReplicaPlacement.R} completes
+the missing part (``to be completed'') of the course script
+\texttt{repplacement\_inc.R}, which is not changed, inside the function
+\texttt{ReplicaPlacement(L,numServers)}, which receives the matrix of link
+lengths and the number of servers, so that it can be used with any network and
+any $K$. The variables are ordered as $(z_1,\dots,z_N,g_{11},g_{12},\dots,
+g_{1N},g_{21},\dots,g_{NN})$, so $g_{ij}$ is in column $N+(i-1)N+j$:
+\begin{alignedbox}
+G=function(i,j) numVars_Z+(i-1)*numNodes+j #Column of variable g_ij
+C=c(rep(0,numVars_Z),as.vector(t(Delays))) #Objective: sum of d_ij g_ij
+A=matrix(0,nrow=numConstraints,ncol=numVars)
+cd=rep("",numConstraints); B=rep(0,numConstraints)
+A[1,1:numVars_Z]=1; cd[1]="="; B[1]=numServers      #Number of servers
+for (i in 1:numNodes) {                             #One server per node
+  A[1+i,G(i,1:numNodes)]=1; cd[1+i]="="; B[1+i]=1
+}
+row=1+numNodes
+for (i in 1:numNodes) for (j in 1:numNodes) {       #g_ij - z_j <= 0
+  row=row+1; A[row,G(i,j)]=1; A[row,j]=-1; cd[row]="<="; B[row]=0
+}
+optimum=lp(direction="min",objective.in=C,const.mat=A,const.dir=cd,
+           const.rhs=B,all.bin=TRUE)
+\end{alignedbox}
+The matrix of distances \texttt{Delays} is computed as in
+\texttt{repplacement\_inc.R}. To check the results, the script also
+enumerates all the $\binom{N}{K}$ sets of server nodes, assigns each node to
+its closest server and keeps the best set(s). This is possible here because
+the network is small ($\binom{17}{5}=6188$ sets at most), and it also shows
+whether the optimal solution is unique. The script runs in less than one
+second.
+
+\textbf{Test with a simple example:} Before the ISP network, the script was
+tested on the 4-node network of Figure~\ref{fig:e5-test}, with links 1--2
+(10~km), 2--3 (20~km), 3--4 (40~km) and 2--4 (50~km), in both directions. The
+shortest path distances are
+\[
+d=\begin{bmatrix}
+0 & 10 & 30 & 60\\
+10 & 0 & 20 & 50\\
+30 & 20 & 0 & 40\\
+60 & 50 & 40 & 0
+\end{bmatrix},
+\]
+where, for example, $d_{13}=10+20=30$~km (path 1-2-3) and
+$d_{14}=\min(10+50,\,10+20+40)=60$~km (path 1-2-4). With $K=1$, the value of a
+server at node $j$ is the sum of column $j$ of $d$:
+\[
+F(\{1\})=100,\quad F(\{2\})=10+20+50=\mathbf{80},\quad F(\{3\})=90,\quad F(\{4\})=150 ,
+\]
+so the optimal location is node 2, with $F=80$~km. With $K=2$, each node goes to
+the closest of the two servers, and only the two nodes without a server count:
+\begin{align*}
+F(\{1,2\})&=d_{32}+d_{42}=20+50=70, & F(\{1,3\})&=d_{21}+d_{43}=10+40=50,\\
+F(\{1,4\})&=d_{21}+d_{31}=10+30=40, & F(\{2,3\})&=d_{12}+d_{43}=10+40=50,\\
+F(\{2,4\})&=d_{12}+d_{32}=10+20=\mathbf{30}, & F(\{3,4\})&=d_{13}+d_{23}=30+20=50,
+\end{align*}
+so the optimal locations are nodes 2 and 4, with $F=30$~km (node 1 and node 3
+served by node 2). The script gives exactly these values: node 2 with 80~km
+and nodes $\{2,4\}$ with 30~km, with the same assignment (lpSolve status 0,
+optimal). With $K=3$, only one node has no server and it is served by its
+nearest neighbour; nodes 1 and 2 are 10~km apart, so $\{1,3,4\}$ and
+$\{2,3,4\}$ are both optimal with $F=10$~km, and the script returns one of them
+($\{1,3,4\}$). This confirms that the formulation and the matrix $A$ are
+correct.
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[node distance=2cm, every node/.style={circle, draw, minimum size=7mm}]
+        \node (n1) at (0,0) {1};
+        \node (n2) at (2.5,0) {2};
+        \node (n3) at (5,1.2) {3};
+        \node (n4) at (7.5,0) {4};
+        \draw (n1) -- node[draw=none, above] {10} (n2);
+        \draw (n2) -- node[draw=none, above] {20} (n3);
+        \draw (n3) -- node[draw=none, above] {40} (n4);
+        \draw (n2) -- node[draw=none, below] {50} (n4);
+    \end{tikzpicture}
+    \caption{Test network of Exercise 5 (link lengths in km, links in both directions).}
+    \label{fig:e5-test}
+\end{figure}
+
+\textbf{Results:} Table~\ref{tab:e5-results} and Figure~\ref{fig:e5-servers}
+show the optimal solutions for the ISP network. All problems were solved to
+optimality (lpSolve status 0), and in all cases the enumeration gives the same
+optimal value.
+
+\begin{table}[H]
+    \centering
+    \caption{Optimal replica placement in the ISP network (distances in km).}
+    \label{tab:e5-results}
+    \small
+    \begin{tabular}{c|c|c|c|c|c}
+        $K$ & Server nodes & $F$ & Average per node & Largest distance & Reduction of $F$ \\
+        \hline
+        1 & 8                 & 3862 & 227.2 (0.757 ms) & 442 & --   \\
+        2 & 5, 15             & 2412 & 141.9 (0.473 ms) & 275 & 37.5\% \\
+        3 & 5, 12, 13         & 1832 & 107.8 (0.359 ms) & 227 & 24.0\% \\
+        4 & 3, 5, 10, 13      & 1521 &  89.5 (0.298 ms) & 207 & 17.0\% \\
+        5 & 3, 5, 11, 12, 15  & 1269 &  74.6 (0.249 ms) & 207 & 16.6\% \\
+    \end{tabular}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{../images/E5_servers.jpeg}
+    \caption{Optimal server locations for 1 to 5 servers (filled nodes) and the nodes served by each server (same colour), and optimal value as a function of the number of servers. The node positions approximate Figure~2 of the guide and are only used for drawing.}
+    \label{fig:e5-servers}
+\end{figure}
+
+The average per node is $F/17$, and the delay in brackets is the propagation
+delay of that distance at $3\times10^8$~m/s. The largest distance is the
+distance from the worst served node to its server. For $K=4$ and $K=5$ the
+optimum is not unique: nodes 10 and 12 can be exchanged, i.e.\
+$\{3,5,12,13\}$ and $\{3,5,10,11,15\}$ have the same value as the solutions
+of the table. For $K=1,2,3$ the optimal set is unique, and the second best set
+is 8.2\%, 0.4\% and 0.8\% worse, respectively.
+
+\textbf{Variation with the number of servers:} With a single server, the
+optimal location is node 8, which is the most central node of the network in
+km: it is near the middle of the network and connects the western part (through
+node 7) with the eastern part (nodes 9, 11 and 13). With two servers, node 8 is
+no longer used: the network is split into a western region, served by node 5
+(nodes 1--7), and an eastern region, served by node 15 (nodes 8--17), with each
+server at the centre of its region. With three servers, the eastern region is
+split again, into a northern part (node 13) and a southern part (node 12), and
+node 15 is abandoned. With four and five servers, the western region is also
+split (node 3 serves nodes 2, 4 and 6) and the eastern servers move again
+(node 13 is replaced by nodes 11 and 15 when the fifth server is added).
+Therefore, the optimal solution is \emph{not} nested: the optimal set with $K$
+servers does not, in general, contain the optimal set with $K-1$ servers (only
+node 5 is kept from $K=2$ onwards). A greedy procedure that adds one server at
+a time to the previous solution would not find the optimum; the problem has to
+be solved again for each $K$.
+
+The optimal value always decreases with $K$, since adding a server can only
+reduce the distance of each node to its closest server, but with diminishing
+returns: the second server reduces the total distance by 1450~km (37.5\%), and
+the fifth only by 252~km (16.6\%). The largest node--server distance also
+drops from 442~km with one server to 207~km with four servers, and does not
+decrease with the fifth server, because the objective is the sum (average) of
+the distances and not the worst case.
+
+\textbf{Conclusion:} Replica placement is a binary integer problem that,
+with the variables $z_j$ and $g_{ij}$, is easy to write for any network and any
+number of servers, and that \texttt{lpSolve} solves to optimality in a fraction
+of a second for this network. The test example confirms the formulation by hand.
+In the ISP network, the optimal servers are central nodes of the regions they
+serve, and the optimal locations change completely as servers are added, so
+they cannot be obtained incrementally. Most of the gain comes from the first
+servers: going from one to two servers reduces the average distance by 85~km
+per node (0.28~ms), while the fifth server only reduces it by 15~km (0.05~ms).
+The choice of the number of servers is therefore a trade-off between the cost
+of each additional server and a decreasing reduction of the delay.
 
 \newpage
 
