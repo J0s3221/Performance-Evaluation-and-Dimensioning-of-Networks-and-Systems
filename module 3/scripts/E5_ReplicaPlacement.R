@@ -142,7 +142,7 @@ for (k in 1:2) {
   cat(sprintf("\n%d server(s): lpSolve status %d, servers {%s}, optimal value %g\n",
               k,s$status,paste(s$Servers,collapse=","),s$Value))
   cat("  Node served by:",paste0(1:4,"->",s$ServedBy),"\n")
-  cat("  Enumeration (value of each set of servers, as in the class tables):\n")
+  cat("  Enumeration:\n")
   for (c in 1:ncol(e$Sets))
     cat(sprintf("    {%s}: %g\n",paste(e$Sets[,c],collapse=","),e$Values[c]))
 }

@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.4.24)  15 DEC 2026 20:13
+This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.4.24)  15 DEC 2026 23:48
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
@@ -920,11 +920,11 @@ Overfull \hbox (4.0534pt too wide) in paragraph at lines 1110--1116
 \openout6 = `report.listing'.
 
 (./report.listing) [22] [23]
-<../images/E5_servers.jpeg, id=392, 2409.0pt x 1505.625pt>
+<../images/E5_servers.jpeg, id=392, 867.24pt x 542.025pt>
 File: ../images/E5_servers.jpeg Graphic file (type jpg)
 <use ../images/E5_servers.jpeg>
 Package pdftex.def Info: ../images/E5_servers.jpeg  used on input line 1223.
-(pdftex.def)             Requested size: 483.69687pt x 302.29134pt.
+(pdftex.def)             Requested size: 483.69687pt x 302.31615pt.
  [24 <../images/E5_servers.jpeg>] [25] [26]
 <../images/E6_net_revenue.jpeg, id=411, 2208.25pt x 953.5625pt>
 File: ../images/E6_net_revenue.jpeg Graphic file (type jpg)
@@ -952,7 +952,7 @@ Here is how much of TeX's memory you used:
  1141 hyphenation exceptions out of 8191
  101i,13n,117p,846b,1565s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx12.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmcsc10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi12.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi8.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr12.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr8.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy8.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmti12.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmtt12.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmtt8.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/eurosym/feybr10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/eurosym/feymr10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/symbols/msbm10.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfrm1200.pfb>
-Output written on report.pdf (30 pages, 2096443 bytes).
+Output written on report.pdf (30 pages, 1988992 bytes).
 PDF statistics:
  546 PDF objects out of 1000 (max. 8388607)
  432 compressed objects within 5 object streams
