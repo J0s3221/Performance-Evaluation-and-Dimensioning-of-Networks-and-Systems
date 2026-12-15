@@ -1076,112 +1076,124 @@ server locations, and analyse how the optimal solution varies with the number
 of servers. The script must work for any number of servers and must be tested
 with a simple example that can be solved by hand.
 
-\textbf{Formulation:} Each node $i$ ($i=1,\dots,N$) sends its requests to one
-server, and the delay between node $i$ and a server at node $j$ is the delay of
-the shortest path between them. Since the link delays are proportional to the
-link lengths, we use the length $d_{ij}$ (in km) of the shortest path from $i$
-to $j$, computed with Dijkstra's algorithm (\texttt{ShortestPath()}), with
-$d_{ii}=0$. We use the formulation of the course with two types of binary
-variables: $z_j=1$ if a server is placed at node $j$, and $g_{ij}=1$ if node $i$
-is served by the server at node $j$. With $K$ servers, the problem is:
+\textbf{Formulation:} We use the formulation of the class (video ``Replica
+placement''). Let $N$ be the set of nodes and $R$ the number of servers. Each
+node $s$ is served by one server, and the delay between node $s$ and a server
+at node $i$ is the path delay $\delta_s^i$, with $\delta_s^s=0$. Since the link
+delays are proportional to the link lengths, $\delta_s^i$ is the length (in km)
+of the shortest path from $s$ to $i$, computed with Dijkstra's algorithm
+(\texttt{ShortestPath()}). There are two types of binary variables: $z_i=1$ if
+node $i$ is a server location, and $g_s^i=1$ if node $s$ is served by the server
+at node $i$ (lower index: node; upper index: server). The problem is:
 \begin{align*}
-    \min\quad & F = \sum_{i=1}^{N}\sum_{j=1}^{N} d_{ij}\,g_{ij} \\
+    \min\quad & F = \sum_{s\in N}\sum_{i\in N} \delta_s^i\,g_s^i
+        && \text{(sum of the path delays)}\\
     \text{s.t.}\quad
-    & \sum_{j=1}^{N} z_j = K
-        && \text{(number of servers)}\\
-    & \sum_{j=1}^{N} g_{ij} = 1, \quad i=1,\dots,N
-        && \text{(each node is served by one server)}\\
-    & g_{ij} \le z_j, \quad i,j=1,\dots,N
-        && \text{(only nodes with a server can serve)}\\
-    & z_j,\ g_{ij}\in\{0,1\}.
+    & \sum_{i\in N} z_i = R
+        && \text{($R$ server locations are selected)}\\
+    & \sum_{i\in N} g_s^i = 1, \quad s\in N
+        && \text{(one server is assigned to each node)}\\
+    & g_s^i \le z_i, \quad s\in N,\ i\in N
+        && \text{(the server of each node is a server location)}\\
+    & z_i\in\{0,1\},\ g_s^i\in\{0,1\}.
 \end{align*}
-The objective is the sum, over all nodes, of the distance to the server that
-serves it (equivalently, $N$ times the average distance). The optimal
-assignment is not imposed: since $d_{ij}\ge0$, at the optimum each node is
-served by its closest server. A server node serves itself at zero cost
-($g_{jj}=1$, $d_{jj}=0$). With $N$ nodes, there are $N+N^2$ variables and
-$1+N+N^2$ constraints, i.e.\ 306 variables and 307 constraints for the ISP
-network ($N=17$), which are the numbers already defined in
+Each term $\delta_s^i g_s^i$ is the path delay from $s$ to $i$ if $i$ is the
+server of $s$, and 0 otherwise, so $F$ is the sum of the path delays from each
+node to its server, i.e.\ $|N|$ times the average delay. The assignment of each
+node to its closest server is not imposed: since $\delta_s^i\ge0$, it results
+from the minimization. A server location serves itself at zero cost
+($g_i^i=1$, $\delta_i^i=0$). With $|N|$ nodes, there are $|N|+|N|^2$ variables
+and $1+|N|+|N|^2$ constraints, i.e.\ 306 variables and 307 constraints for the
+ISP network ($|N|=17$), which are the numbers already defined in
 \texttt{repplacement\_inc.R}.
 
-\textbf{Implementation:} The script \texttt{E5\_ReplicaPlacement.R} completes
-the missing part (``to be completed'') of the course script
-\texttt{repplacement\_inc.R}, which is not changed, inside the function
-\texttt{ReplicaPlacement(L,numServers)}, which receives the matrix of link
-lengths and the number of servers, so that it can be used with any network and
-any $K$. The variables are ordered as $(z_1,\dots,z_N,g_{11},g_{12},\dots,
-g_{1N},g_{21},\dots,g_{NN})$, so $g_{ij}$ is in column $N+(i-1)N+j$:
+\textbf{Implementation:} The script \texttt{E5\_ReplicaPlacement.R}
+completes the missing part (``to be completed'') of the course script
+\texttt{repplacement\_inc.R}, inside the function
+\texttt{ReplicaPlacement()}, whose arguments are the matrix of link delays
+(\texttt{L}) and the number of servers $R$ (\texttt{numServers}), so that it
+can be used with any network and any $R$. The variables are ordered as
+\[
+(z_1,\dots,z_N,\ g_1^1,g_1^2,\dots,g_1^N,\ g_2^1,\dots,g_N^N),
+\]
+so $g_s^i$ is in column $N+(s-1)N+i$, and the path delays are in the matrix
+\texttt{Delays}, with $\delta_s^i$ in \texttt{Delays[s,i]}:
 \begin{alignedbox}
-G=function(i,j) numVars_Z+(i-1)*numNodes+j #Column of variable g_ij
-C=c(rep(0,numVars_Z),as.vector(t(Delays))) #Objective: sum of d_ij g_ij
+G=function(s,i) numVars_Z+(s-1)*numNodes+i #Column of variable g_s^i
+C=c(rep(0,numVars_Z),as.vector(t(Delays))) #Objective: sum of delta_s^i g_s^i
 A=matrix(0,nrow=numConstraints,ncol=numVars)
 cd=rep("",numConstraints); B=rep(0,numConstraints)
-A[1,1:numVars_Z]=1; cd[1]="="; B[1]=numServers      #Number of servers
-for (i in 1:numNodes) {                             #One server per node
-  A[1+i,G(i,1:numNodes)]=1; cd[1+i]="="; B[1+i]=1
+A[1,1:numVars_Z]=1; cd[1]="="; B[1]=numServers      #sum_i z_i = R
+for (s in 1:numNodes) {                             #sum_i g_s^i = 1
+  A[1+s,G(s,1:numNodes)]=1; cd[1+s]="="; B[1+s]=1
 }
 row=1+numNodes
-for (i in 1:numNodes) for (j in 1:numNodes) {       #g_ij - z_j <= 0
-  row=row+1; A[row,G(i,j)]=1; A[row,j]=-1; cd[row]="<="; B[row]=0
+for (s in 1:numNodes) for (i in 1:numNodes) {       #g_s^i - z_i <= 0
+  row=row+1; A[row,G(s,i)]=1; A[row,i]=-1; cd[row]="<="; B[row]=0
 }
 optimum=lp(direction="min",objective.in=C,const.mat=A,const.dir=cd,
            const.rhs=B,all.bin=TRUE)
 \end{alignedbox}
-The matrix of distances \texttt{Delays} is computed as in
-\texttt{repplacement\_inc.R}. To check the results, the script also
-enumerates all the $\binom{N}{K}$ sets of server nodes, assigns each node to
-its closest server and keeps the best set(s). This is possible here because
-the network is small ($\binom{17}{5}=6188$ sets at most), and it also shows
-whether the optimal solution is unique. The script runs in less than one
-second.
+The matrix \texttt{Delays} is computed as in \texttt{repplacement\_inc.R}. To
+check the results, the script also enumerates all the $\binom{|N|}{R}$ sets of
+server locations, assigns each node to its closest server and keeps the best
+set(s), which is the method used in the tables of the class. This is possible
+here because the network is small ($\binom{17}{5}=6188$ sets at most), and it
+also shows whether the optimal solution is unique. The script runs in about
+5~seconds.
 
-\textbf{Test with a simple example:} Before the ISP network, the script was
-tested on the 4-node network of Figure~\ref{fig:e5-test}, with links 1--2
-(10~km), 2--3 (20~km), 3--4 (40~km) and 2--4 (50~km), in both directions. The
-shortest path distances are
+\textbf{Test with the example of the class:} Before the ISP network, the script
+was tested on the example of the class: four nodes in a line, with link delays
+1 (1--2), 1 (2--3) and 3 (3--4) (Figure~\ref{fig:e5-test}). The path delays are
 \[
-d=\begin{bmatrix}
-0 & 10 & 30 & 60\\
-10 & 0 & 20 & 50\\
-30 & 20 & 0 & 40\\
-60 & 50 & 40 & 0
+\delta=\begin{bmatrix}
+0 & 1 & 2 & 5\\
+1 & 0 & 1 & 4\\
+2 & 1 & 0 & 3\\
+5 & 4 & 3 & 0
 \end{bmatrix},
 \]
-where, for example, $d_{13}=10+20=30$~km (path 1-2-3) and
-$d_{14}=\min(10+50,\,10+20+40)=60$~km (path 1-2-4). With $K=1$, the value of a
-server at node $j$ is the sum of column $j$ of $d$:
-\[
-F(\{1\})=100,\quad F(\{2\})=10+20+50=\mathbf{80},\quad F(\{3\})=90,\quad F(\{4\})=150 ,
-\]
-so the optimal location is node 2, with $F=80$~km. With $K=2$, each node goes to
-the closest of the two servers, and only the two nodes without a server count:
-\begin{align*}
-F(\{1,2\})&=d_{32}+d_{42}=20+50=70, & F(\{1,3\})&=d_{21}+d_{43}=10+40=50,\\
-F(\{1,4\})&=d_{21}+d_{31}=10+30=40, & F(\{2,3\})&=d_{12}+d_{43}=10+40=50,\\
-F(\{2,4\})&=d_{12}+d_{32}=10+20=\mathbf{30}, & F(\{3,4\})&=d_{13}+d_{23}=30+20=50,
-\end{align*}
-so the optimal locations are nodes 2 and 4, with $F=30$~km (node 1 and node 3
-served by node 2). The script gives exactly these values: node 2 with 80~km
-and nodes $\{2,4\}$ with 30~km, with the same assignment (lpSolve status 0,
-optimal). With $K=3$, only one node has no server and it is served by its
-nearest neighbour; nodes 1 and 2 are 10~km apart, so $\{1,3,4\}$ and
-$\{2,3,4\}$ are both optimal with $F=10$~km, and the script returns one of them
-($\{1,3,4\}$). This confirms that the formulation and the matrix $A$ are
-correct.
+with $\delta_s^i$ in row $s$ and column $i$; for example, $\delta_1^4=1+1+3=5$.
+With $R=1$, the value of a server at node $i$ is the sum of column $i$ of
+$\delta$, and with $R=2$ each node is assigned to the closest of the two servers,
+so only the two nodes without a server count (Table~\ref{tab:e5-test}). These
+values are the same as in the tables of the class.
+
+\begin{table}[H]
+    \centering
+    \caption{Class example: value of every set of server locations (hand calculation and enumeration of the script).}
+    \label{tab:e5-test}
+    \begin{tabular}{c|l|c||c|l|c}
+        \multicolumn{3}{c||}{$R=1$} & \multicolumn{3}{c}{$R=2$} \\
+        Servers & Sum & $F$ & Servers & Connections & $F$ \\
+        \hline
+        1 & $1+2+5$ & 8          & 1-2 & $3\to2$, $4\to2$ & $1+4=5$ \\
+        2 & $1+1+4$ & \textbf{6} & 1-3 & $2\to1/3$, $4\to3$ & $1+3=4$ \\
+        3 & $2+1+3$ & \textbf{6} & 1-4 & $2\to1$, $3\to1$ & $1+2=3$ \\
+        4 & $5+4+3$ & 12         & 2-3 & $1\to2$, $4\to3$ & $1+3=4$ \\
+          &         &            & 2-4 & $1\to2$, $3\to2$ & $1+1=\mathbf{2}$ \\
+          &         &            & 3-4 & $1\to3$, $2\to3$ & $1+2=3$ \\
+    \end{tabular}
+\end{table}
+
+With one server, nodes 2 and 3 are both optimal ($F=6$), and lpSolve returns one
+of them (node 3); with two servers, the optimum is unique, nodes 2 and 4 with
+$F=2$, with nodes 1 and 3 served by node 2. The script gives exactly these
+values (lpSolve status 0, optimal), which confirms that the formulation and the
+matrix $A$ are correct.
 
 \begin{figure}[H]
     \centering
-    \begin{tikzpicture}[node distance=2cm, every node/.style={circle, draw, minimum size=7mm}]
+    \begin{tikzpicture}[every node/.style={circle, draw, minimum size=7mm}]
         \node (n1) at (0,0) {1};
         \node (n2) at (2.5,0) {2};
-        \node (n3) at (5,1.2) {3};
+        \node (n3) at (5,0) {3};
         \node (n4) at (7.5,0) {4};
-        \draw (n1) -- node[draw=none, above] {10} (n2);
-        \draw (n2) -- node[draw=none, above] {20} (n3);
-        \draw (n3) -- node[draw=none, above] {40} (n4);
-        \draw (n2) -- node[draw=none, below] {50} (n4);
+        \draw (n1) -- node[draw=none, above] {1} (n2);
+        \draw (n2) -- node[draw=none, above] {1} (n3);
+        \draw (n3) -- node[draw=none, above] {3} (n4);
     \end{tikzpicture}
-    \caption{Test network of Exercise 5 (link lengths in km, links in both directions).}
+    \caption{Test network of Exercise 5, the example of the class (link delays).}
     \label{fig:e5-test}
 \end{figure}
 
@@ -1196,7 +1208,7 @@ optimal value.
     \label{tab:e5-results}
     \small
     \begin{tabular}{c|c|c|c|c|c}
-        $K$ & Server nodes & $F$ & Average per node & Largest distance & Reduction of $F$ \\
+        $R$ & Server locations & $F$ & Average per node & Largest distance & Reduction of $F$ \\
         \hline
         1 & 8                 & 3862 & 227.2 (0.757 ms) & 442 & --   \\
         2 & 5, 15             & 2412 & 141.9 (0.473 ms) & 275 & 37.5\% \\
@@ -1215,11 +1227,12 @@ optimal value.
 
 The average per node is $F/17$, and the delay in brackets is the propagation
 delay of that distance at $3\times10^8$~m/s. The largest distance is the
-distance from the worst served node to its server. For $K=4$ and $K=5$ the
+distance from the worst served node to its server. For $R=4$ and $R=5$ the
 optimum is not unique: nodes 10 and 12 can be exchanged, i.e.\
 $\{3,5,12,13\}$ and $\{3,5,10,11,15\}$ have the same value as the solutions
-of the table. For $K=1,2,3$ the optimal set is unique, and the second best set
-is 8.2\%, 0.4\% and 0.8\% worse, respectively.
+of the table, and lpSolve returns only one of them. For $R=1,2,3$ the optimal
+set is unique, and the second best set is 8.2\%, 0.4\% and 0.8\% worse,
+respectively.
 
 \textbf{Variation with the number of servers:} With a single server, the
 optimal location is node 8, which is the most central node of the network in
@@ -1232,13 +1245,13 @@ split again, into a northern part (node 13) and a southern part (node 12), and
 node 15 is abandoned. With four and five servers, the western region is also
 split (node 3 serves nodes 2, 4 and 6) and the eastern servers move again
 (node 13 is replaced by nodes 11 and 15 when the fifth server is added).
-Therefore, the optimal solution is \emph{not} nested: the optimal set with $K$
-servers does not, in general, contain the optimal set with $K-1$ servers (only
-node 5 is kept from $K=2$ onwards). A greedy procedure that adds one server at
+Therefore, the optimal solution is \emph{not} nested: the optimal set with $R$
+servers does not, in general, contain the optimal set with $R-1$ servers (only
+node 5 is kept from $R=2$ onwards). A greedy procedure that adds one server at
 a time to the previous solution would not find the optimum; the problem has to
-be solved again for each $K$.
+be solved again for each $R$.
 
-The optimal value always decreases with $K$, since adding a server can only
+The optimal value always decreases with $R$, since adding a server can only
 reduce the distance of each node to its closest server, but with diminishing
 returns: the second server reduces the total distance by 1450~km (37.5\%), and
 the fifth only by 252~km (16.6\%). The largest node--server distance also
@@ -1247,16 +1260,17 @@ decrease with the fifth server, because the objective is the sum (average) of
 the distances and not the worst case.
 
 \textbf{Conclusion:} Replica placement is a binary integer problem that,
-with the variables $z_j$ and $g_{ij}$, is easy to write for any network and any
-number of servers, and that \texttt{lpSolve} solves to optimality in a fraction
-of a second for this network. The test example confirms the formulation by hand.
-In the ISP network, the optimal servers are central nodes of the regions they
-serve, and the optimal locations change completely as servers are added, so
-they cannot be obtained incrementally. Most of the gain comes from the first
-servers: going from one to two servers reduces the average distance by 85~km
-per node (0.28~ms), while the fifth server only reduces it by 15~km (0.05~ms).
-The choice of the number of servers is therefore a trade-off between the cost
-of each additional server and a decreasing reduction of the delay.
+with the variables $z_i$ and $g_s^i$ of the class formulation, is easy to write
+for any network and any number of servers, and that \texttt{lpSolve} solves to
+optimality in a fraction of a second for this network. The example of the class
+confirms the formulation, since the script reproduces the values of the class
+tables. In the ISP network, the optimal servers are central nodes of the
+regions they serve, and the optimal locations change completely as servers are
+added, so they cannot be obtained incrementally. Most of the gain comes from the
+first servers: going from one to two servers reduces the average distance by
+85~km per node (0.28~ms), while the fifth server only reduces it by 15~km
+(0.05~ms). The choice of the number of servers is therefore a trade-off between
+the cost of each additional server and a decreasing reduction of the delay.
 
 \newpage
 

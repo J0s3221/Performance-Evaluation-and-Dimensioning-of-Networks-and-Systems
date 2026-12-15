@@ -8,16 +8,20 @@
 #   to its (closest) server is minimized. The link delays are proportional
 #   to the link lengths, so the delay between two nodes is the length (km)
 #   of the shortest path between them (Dijkstra, ShortestPath()).
-#   Formulation (binary ILP, solved with lpSolve):
-#     z_j  = 1 if there is a server at node j
-#     g_ij = 1 if node i is served by the server at node j
-#     min  sum_i sum_j d_ij g_ij
-#     s.t. sum_j z_j = numServers                 (1 constraint)
-#          sum_j g_ij = 1          for each i     (numNodes constraints)
-#          g_ij <= z_j             for each i, j  (numNodes^2 constraints)
-#   The function ReplicaPlacement() works for any network (matrix of
-#   lengths) and any number of servers. The script:
-#     1. tests it on a small 4-node example, solved by hand in the report;
+#   Formulation of the class (video "Replica placement", slides 43-44),
+#   binary ILP solved with lpSolve (s = node, i = server location):
+#     z_i       = 1 if node i is a server location
+#     g_s^i     = 1 if node s is served by the server at node i
+#     delta_s^i = path delay from node s to node i (delta_s^s = 0)
+#     min  sum_s sum_i delta_s^i g_s^i            (sum of the path delays)
+#     s.t. sum_i z_i = R                          (R server locations)
+#          sum_i g_s^i = 1         for each s     (one server per node)
+#          g_s^i <= z_i            for each s, i  (only server locations serve)
+#   In the code, R is numServers, delta_s^i is Delays[s,i] and g_s^i is the
+#   variable in column G(s,i). The function ReplicaPlacement() works for any
+#   network (matrix of link delays) and any number of servers. The script:
+#     1. tests it on the 4-node example of the class (line 1-2-3-4 with link
+#        delays 1, 1, 3), whose solutions are in the class tables;
 #     2. solves the ISP network for 1, 2, 3, 4 and 5 servers;
 #     3. checks each optimum by enumerating all the sets of server nodes.
 #
@@ -30,10 +34,11 @@
 # HOW TO RUN
 #   Requirement: R with the package lpSolve  (install.packages("lpSolve"))
 #   In a terminal, inside the scripts folder:   Rscript E5_ReplicaPlacement.R
-#   Running time: a few seconds.
+#   Running time: about 5 seconds.
 #
 # OUTPUT
-#   Console: test example (delays, LP solution, enumeration), and for 1 to
+#   Console: class example (path delays, LP solution, value of every set of
+#            servers, to compare with the class tables), and for 1 to
 #            5 servers the server nodes, the optimal value, the assignment
 #            of the nodes and the check by enumeration
 #   Figure:  ../images/E5_servers.jpeg  server locations for 1 to 5 servers
@@ -64,9 +69,10 @@ DelayMatrix=function(L) {
   Delays
 }
 
-#Optimal replica placement for a matrix of link lengths L and a number of
-#servers numServers. Variables: z_1..z_n, then g_ij in the order
-#g_11, g_12, ..., g_1n, g_21, ..., g_nn (column numNodes + (i-1)*numNodes + j)
+#Optimal replica placement for a matrix of link delays L and a number of
+#servers numServers (R in the class). Variables: z_1..z_n, then g_s^i in the
+#order g_1^1, g_1^2, ..., g_1^n, g_2^1, ..., g_n^n (node s, server i:
+#column numNodes + (s-1)*numNodes + i)
 ReplicaPlacement=function(L,numServers) {
   numNodes=nrow(L) #Total number of nodes
   Delays=DelayMatrix(L)
@@ -75,26 +81,26 @@ ReplicaPlacement=function(L,numServers) {
   numVars_G=numNodes^2 #Number of variables of g type
   numVars=numVars_Z+numVars_G #Total number of variables
   numConstraints=1+numNodes+numNodes^2 #Total number of constraints
-  G=function(i,j) numVars_Z+(i-1)*numNodes+j #Column of variable g_ij
+  G=function(s,i) numVars_Z+(s-1)*numNodes+i #Column of variable g_s^i
 
-  #Objective: sum of the delays from each node to the server that serves it
-  C=c(rep(0,numVars_Z),as.vector(t(Delays))) #g_ij in row-major order
+  #Objective: sum of delta_s^i g_s^i (sum of the path delays)
+  C=c(rep(0,numVars_Z),as.vector(t(Delays))) #Delays[s,i] in the order of g
 
   A=matrix(0,nrow=numConstraints,ncol=numVars)
   cd=rep("",numConstraints); B=rep(0,numConstraints)
-  #Constraint 1: number of servers
+  #Constraint 1: sum_i z_i = R (number of server locations)
   A[1,1:numVars_Z]=1; cd[1]="="; B[1]=numServers
-  #Constraints 2..numNodes+1: each node is served by exactly one server
-  for (i in 1:numNodes) {
-    A[1+i,G(i,1:numNodes)]=1; cd[1+i]="="; B[1+i]=1
+  #Constraints 2..numNodes+1: sum_i g_s^i = 1 (each node s has one server)
+  for (s in 1:numNodes) {
+    A[1+s,G(s,1:numNodes)]=1; cd[1+s]="="; B[1+s]=1
   }
-  #Remaining constraints: node i can only be served by node j if there is
-  #a server at node j (g_ij - z_j <= 0)
+  #Remaining constraints: g_s^i <= z_i, i.e. g_s^i - z_i <= 0 (node s can
+  #only be served by node i if node i is a server location)
   row=1+numNodes
-  for (i in 1:numNodes) {
-    for (j in 1:numNodes) {
+  for (s in 1:numNodes) {
+    for (i in 1:numNodes) {
       row=row+1
-      A[row,G(i,j)]=1; A[row,j]=-1; cd[row]="<="; B[row]=0
+      A[row,G(s,i)]=1; A[row,i]=-1; cd[row]="<="; B[row]=0
     }
   }
 
@@ -122,21 +128,21 @@ Enumerate=function(Delays,numServers) {
 }
 
 # =====================================================================
-# 1. Test with a small example (hand calculation in the report)
-#    4 nodes, links (both directions): 1-2 10 km, 2-3 20 km, 3-4 40 km,
-#    2-4 50 km
+# 1. Test with the example of the class (video "Replica placement"):
+#    line 1-2-3-4 with link delays 1-2: 1, 2-3: 1, 3-4: 3 (both directions).
+#    Class tables: 1 server -> node 2 or 3 (sum 6); 2 servers -> {2,4} (sum 2)
 # =====================================================================
 Ltest=matrix(0,4,4)
-Ltest[1,2]=10; Ltest[2,3]=20; Ltest[3,4]=40; Ltest[2,4]=50
+Ltest[1,2]=1; Ltest[2,3]=1; Ltest[3,4]=3
 Ltest=Ltest+t(Ltest)
-cat("=== TEST EXAMPLE (4 nodes) ===\nShortest path delays (km):\n")
+cat("=== CLASS EXAMPLE (line 1-2-3-4, link delays 1, 1, 3) ===\nPath delays delta_s^i:\n")
 print(DelayMatrix(Ltest))
-for (k in 1:3) {
+for (k in 1:2) {
   s=ReplicaPlacement(Ltest,k); e=Enumerate(s$Delays,k)
-  cat(sprintf("\n%d server(s): lpSolve status %d, servers {%s}, optimal value %g km\n",
+  cat(sprintf("\n%d server(s): lpSolve status %d, servers {%s}, optimal value %g\n",
               k,s$status,paste(s$Servers,collapse=","),s$Value))
   cat("  Node served by:",paste0(1:4,"->",s$ServedBy),"\n")
-  cat("  Enumeration (value of each set of servers):\n")
+  cat("  Enumeration (value of each set of servers, as in the class tables):\n")
   for (c in 1:ncol(e$Sets))
     cat(sprintf("    {%s}: %g\n",paste(e$Sets[,c],collapse=","),e$Values[c]))
 }
