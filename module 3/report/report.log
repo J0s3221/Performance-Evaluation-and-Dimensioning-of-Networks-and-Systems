@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.4.24)  15 DEC 2026 23:48
+This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.4.24)  20 DEC 2026 10:13
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
@@ -821,7 +821,7 @@ Package translations Info: loading dictionary `translations-basic-dictionary' fo
 
 Package pgfplots notification 'compat/show suggested version=true': document has been generated with the most recent feature set (\pgfplotsset{compat=1.18}).
 
-<../../module 1/images/IST_A.png, id=99, 1478.52374pt x 821.0675pt>
+<../../module 1/images/IST_A.png, id=103, 1478.52374pt x 821.0675pt>
 File: ../../module 1/images/IST_A.png Graphic file (type png)
 <use ../../module 1/images/IST_A.png>
 Package pdftex.def Info: ../../module 1/images/IST_A.png  used on input line 129.
@@ -842,7 +842,7 @@ File: umsb.fd 2013/01/14 v3.01 AMS symbols B
 \openout5 = `report.toc'.
 
  [1] [2]
-<../images/E1_network.jpeg, id=145, 433.62pt x 289.08pt>
+<../images/E1_network.jpeg, id=155, 433.62pt x 289.08pt>
 File: ../images/E1_network.jpeg Graphic file (type jpg)
 <use ../images/E1_network.jpeg>
 Package pdftex.def Info: ../images/E1_network.jpeg  used on input line 199.
@@ -852,12 +852,12 @@ Package pdftex.def Info: ../images/E1_network.jpeg  used on input line 199.
 \openout6 = `report.listing'.
 
  (./report.listing) [4]
-<../images/E1_routing.jpeg, id=188, 722.7pt x 289.08pt>
+<../images/E1_routing.jpeg, id=198, 722.7pt x 289.08pt>
 File: ../images/E1_routing.jpeg Graphic file (type jpg)
 <use ../images/E1_routing.jpeg>
 Package pdftex.def Info: ../images/E1_routing.jpeg  used on input line 320.
 (pdftex.def)             Requested size: 483.69687pt x 193.47968pt.
-<../images/E1_link_loads.jpeg, id=189, 578.16pt x 361.35pt>
+<../images/E1_link_loads.jpeg, id=199, 578.16pt x 361.35pt>
 File: ../images/E1_link_loads.jpeg Graphic file (type jpg)
 <use ../images/E1_link_loads.jpeg>
 Package pdftex.def Info: ../images/E1_link_loads.jpeg  used on input line 327.
@@ -866,7 +866,7 @@ Package pdftex.def Info: ../images/E1_link_loads.jpeg  used on input line 327.
 \openout6 = `report.listing'.
 
  (./report.listing) [7]
-<../images/E2_design.jpeg, id=211, 2007.5pt x 853.1875pt>
+<../images/E2_design.jpeg, id=221, 2007.5pt x 853.1875pt>
 File: ../images/E2_design.jpeg Graphic file (type jpg)
 <use ../images/E2_design.jpeg>
 Package pdftex.def Info: ../images/E2_design.jpeg  used on input line 468.
@@ -875,7 +875,7 @@ Package pdftex.def Info: ../images/E2_design.jpeg  used on input line 468.
 \openout6 = `report.listing'.
 
  (./report.listing) [10]
-<../images/E3_shortest_path.jpeg, id=259, 433.62pt x 307.1475pt>
+<../images/E3_shortest_path.jpeg, id=269, 433.62pt x 307.1475pt>
 File: ../images/E3_shortest_path.jpeg Graphic file (type jpg)
 <use ../images/E3_shortest_path.jpeg>
 Package pdftex.def Info: ../images/E3_shortest_path.jpeg  used on input line 582.
@@ -884,78 +884,70 @@ Package pdftex.def Info: ../images/E3_shortest_path.jpeg  used on input line 582
 \openout6 = `report.listing'.
 
  (./report.listing) [13]
-<../images/E4b_evolution.jpeg, id=301, 794.97pt x 343.2825pt>
+<../images/E4b_evolution.jpeg, id=311, 794.97pt x 343.2825pt>
 File: ../images/E4b_evolution.jpeg Graphic file (type jpg)
 <use ../images/E4b_evolution.jpeg>
 Package pdftex.def Info: ../images/E4b_evolution.jpeg  used on input line 746.
 (pdftex.def)             Requested size: 483.69687pt x 208.87296pt.
-<../images/E4b_link_loads.jpeg, id=302, 650.43pt x 361.35pt>
+<../images/E4b_link_loads.jpeg, id=312, 650.43pt x 361.35pt>
 File: ../images/E4b_link_loads.jpeg Graphic file (type jpg)
 <use ../images/E4b_link_loads.jpeg>
 Package pdftex.def Info: ../images/E4b_link_loads.jpeg  used on input line 753.
 (pdftex.def)             Requested size: 386.95897pt x 214.98111pt.
  [14 <../images/E4b_evolution.jpeg> <../images/E4b_link_loads.jpeg>]
-<../images/E4b_seeds.jpeg, id=311, 650.43pt x 361.35pt>
+<../images/E4b_seeds.jpeg, id=321, 650.43pt x 361.35pt>
 File: ../images/E4b_seeds.jpeg Graphic file (type jpg)
 <use ../images/E4b_seeds.jpeg>
 Package pdftex.def Info: ../images/E4b_seeds.jpeg  used on input line 809.
 (pdftex.def)             Requested size: 386.95897pt x 214.98111pt.
  [15] [16 <../images/E4b_seeds.jpeg>]
-<../images/E4c_increment_scan.jpeg, id=327, 2208.25pt x 953.5625pt>
+<../images/E4c_increment_scan.jpeg, id=337, 2208.25pt x 953.5625pt>
 File: ../images/E4c_increment_scan.jpeg Graphic file (type jpg)
 <use ../images/E4c_increment_scan.jpeg>
 Package pdftex.def Info: ../images/E4c_increment_scan.jpeg  used on input line 907.
 (pdftex.def)             Requested size: 483.69687pt x 208.86774pt.
  [17] [18 <../images/E4c_increment_scan.jpeg>] [19]
-<../images/E4c_increment_loads.jpeg, id=351, 1806.75pt x 1003.75pt>
+<../images/E4c_increment_loads.jpeg, id=361, 1806.75pt x 1003.75pt>
 File: ../images/E4c_increment_loads.jpeg Graphic file (type jpg)
 <use ../images/E4c_increment_loads.jpeg>
 Package pdftex.def Info: ../images/E4c_increment_loads.jpeg  used on input line 1031.
 (pdftex.def)             Requested size: 386.95897pt x 214.97498pt.
  [20 <../images/E4c_increment_loads.jpeg>] [21]
-Overfull \hbox (4.0534pt too wide) in paragraph at lines 1110--1116
-\OT1/cmr/m/n/12 com-pleted'') of the course script \OT1/cmtt/m/n/12 repplacement[]inc.R\OT1/cmr/m/n/12 , in-side the func-tion \OT1/cmtt/m/n/12 ReplicaPlacement()\OT1/cmr/m/n/12 ,
- []
-
 \openout6 = `report.listing'.
 
-(./report.listing) [22] [23]
-<../images/E5_servers.jpeg, id=392, 867.24pt x 542.025pt>
+ (./report.listing) [22] [23]
+<../images/E5_servers.jpeg, id=402, 867.24pt x 542.025pt>
 File: ../images/E5_servers.jpeg Graphic file (type jpg)
 <use ../images/E5_servers.jpeg>
 Package pdftex.def Info: ../images/E5_servers.jpeg  used on input line 1223.
 (pdftex.def)             Requested size: 483.69687pt x 302.31615pt.
  [24 <../images/E5_servers.jpeg>] [25] [26]
-<../images/E6_net_revenue.jpeg, id=411, 2208.25pt x 953.5625pt>
+<../images/E6_net_revenue.jpeg, id=422, 2208.25pt x 953.5625pt>
 File: ../images/E6_net_revenue.jpeg Graphic file (type jpg)
 <use ../images/E6_net_revenue.jpeg>
 Package pdftex.def Info: ../images/E6_net_revenue.jpeg  used on input line 1353.
 (pdftex.def)             Requested size: 483.69687pt x 208.86774pt.
- [27 <../images/E6_net_revenue.jpeg>] [28]
-
-LaTeX Warning: Empty `thebibliography' environment on input line 1417.
-
-[29] (./report.aux)
+ [27 <../images/E6_net_revenue.jpeg>] [28] [29] [30] (./report.aux)
  ***********
 LaTeX2e <2023-11-01> patch level 1
 L3 programming layer <2024-01-22>
  ***********
 Package rerunfilecheck Info: File `report.out' has not changed.
-(rerunfilecheck)             Checksum: E557CAC29A38E0DD8192651C508827A8;3219.
+(rerunfilecheck)             Checksum: B5CDF9B90C927168AE943097D3914951;3313.
  ) 
 Here is how much of TeX's memory you used:
- 45595 strings out of 474222
- 1086239 string characters out of 5748733
+ 45602 strings out of 474222
+ 1086314 string characters out of 5748733
  2234975 words of memory out of 5000000
- 67006 multiletter control sequences out of 15000+600000
+ 67009 multiletter control sequences out of 15000+600000
  572599 words of font info for 93 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 101i,13n,117p,846b,1565s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 101i,13n,117p,1133b,1565s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx12.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmcsc10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi12.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi8.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr12.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr8.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy8.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmti12.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmtt12.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmtt8.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/eurosym/feybr10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/eurosym/feymr10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/symbols/msbm10.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfrm1200.pfb>
-Output written on report.pdf (30 pages, 1988992 bytes).
+Output written on report.pdf (31 pages, 1999140 bytes).
 PDF statistics:
- 546 PDF objects out of 1000 (max. 8388607)
- 432 compressed objects within 5 object streams
- 155 named destinations out of 1000 (max. 500000)
- 334 words of extra memory for PDF output out of 10000 (max. 10000000)
+ 563 PDF objects out of 1000 (max. 8388607)
+ 448 compressed objects within 5 object streams
+ 159 named destinations out of 1000 (max. 500000)
+ 342 words of extra memory for PDF output out of 10000 (max. 10000000)
 

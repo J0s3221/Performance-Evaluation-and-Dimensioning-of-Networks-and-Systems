@@ -181,7 +181,7 @@
 
 This report presents the solutions to the exercises of Laboratory~3 of the Performance Evaluation and Dimensioning of Networks and Systems (DDRS) course, whose aim is to study the use of optimization methods in the management and dimensioning of networks and systems. The exercises are organized in the same blocks as the laboratory guide: optimization techniques and telecommunications problems (Section~\ref{sec:A}), heuristic methods (Section~\ref{sec:B}), replica placement (Section~\ref{sec:C}), and cost models (Section~\ref{sec:D}).
 
-Each exercise follows the objective--approach--results--conclusion structure used in the previous reports. The mathematical programming problems are solved in R with the \texttt{lpSolve} package, and, whenever the problem is small enough, the optimal solution is also verified by hand.
+Each exercise follows the objective--approach--results--conclusion structure used in the previous reports, and the methods follow the course notes~\cite{ddrs-notes}. The mathematical programming problems are solved in R with the \texttt{lpSolve} package~\cite{lpsolve}, and, whenever the problem is small enough, the optimal solution is also verified by hand. The heuristic of Section~\ref{sec:B} is built on the course scripts, which are used unchanged, and all the scripts written for this laboratory include a header that describes how to run them and the results they produce.
 
 \newpage
 
@@ -1107,9 +1107,9 @@ and $1+|N|+|N|^2$ constraints, i.e.\ 306 variables and 307 constraints for the
 ISP network ($|N|=17$), which are the numbers already defined in
 \texttt{repplacement\_inc.R}.
 
-\textbf{Implementation:} The script \texttt{E5\_ReplicaPlacement.R}
-completes the missing part (``to be completed'') of the course script
-\texttt{repplacement\_inc.R}, inside the function
+\textbf{Implementation:} Our script, \texttt{E5\_ReplicaPlacement.R},
+completes the part of the course script \texttt{repplacement\_inc.R} marked
+``to be completed''. The code is placed inside the function
 \texttt{ReplicaPlacement()}, whose arguments are the matrix of link delays
 (\texttt{L}) and the number of servers $R$ (\texttt{numServers}), so that it
 can be used with any network and any $R$. The variables are ordered as
@@ -1413,7 +1413,23 @@ dimensioning: the quality of service has to be imposed as a constraint.
 \newpage
 
 % ======================================================================
+\section{Conclusion}
+
+This laboratory applied optimization methods to the dimensioning and management of networks and systems, from exact mathematical programming to heuristics and cost models.
+
+For small problems, mathematical programming gives exact solutions that can be verified by hand. Minimizing the maximum link load is a linear program with bifurcated routing and an integer program without it; forcing each flow onto a single path raised the maximum load from 45\% to 60\%, as expected, since the LP is a relaxation of the ILP. In the network design problem, on the other hand, both cases cost 10 modules (10\,000~\euro), the lower bound given by three cuts whose traffic does not depend on the routing, which shows that bifurcation only helps when splitting the flows is needed to fill the capacity modules. The shortest path problem, written with flow conservation constraints, is a linear program whose solution is always integer, because the node-link incidence matrix is totally unimodular.
+
+When a problem is too large and nonlinear to be solved exactly, as in the routing of the 272 flows of the MPLS network, a heuristic finds good solutions in little time. Routing every flow on its shortest kilometric path concentrated the traffic on link 8--13 (99.9\% load) and gave an average packet delay of 2.055~ms; the Multi-Start Local Search reduced it to 1.207~ms ($-41\%$) by rerouting only 9 flows. The greedy randomized construction alone is myopic and sometimes gives poor solutions, but the local search always brought them to within 0.3\% of the best one, and most of the gain was obtained in the first ten cycles. Keeping all link loads below 70\% required additional capacity: with a uniform increment, 408~Mb/s on the 15 most loaded links, 6120~Mb/s in total, which also lowered the delay to 1.177~ms. Since the MSLS minimizes the delay and not the load, adding capacity could even increase the maximum load, so requirements that are not part of the objective must be checked explicitly.
+
+Replica placement is a binary integer problem that \texttt{lpSolve} solves to optimality for any number of servers, and the script reproduced the tables of the class example. In the ISP network, each additional server reduces the average distance to the closest server by less than the previous one (from 37.5\% with the second server to 16.6\% with the fifth), and the optimal locations change completely with the number of servers, so they cannot be found by adding one server at a time.
+
+Finally, the cost model of a company that leases circuits, based on the M/M/$K$/$K$ Markov chain, showed that maximizing the net revenue (12 circuits, 111\,333~euros/year) leads to a blocking probability of 12\%, far above the usual grade of service of 1\%; meeting it requires 18 circuits and costs 27\% of the net revenue.
+
+The same lesson appears throughout the laboratory: optimizing a single objective, whether minimum cost, minimum delay or maximum profit, tends to leave the network with no spare capacity or with a poor quality of service. The requirements that matter in practice, such as a maximum link load or a maximum blocking probability, must therefore be included explicitly as constraints of the dimensioning problem.
+
 \begin{thebibliography}{9}
+    \bibitem{ddrs-notes} R. Valadas, \emph{Performance Evaluation and Dimensioning of Networks and Systems -- Course notes}, chapters 7--10, Instituto Superior T\'ecnico, Universidade de Lisboa.
+    \bibitem{lpsolve} M. Berkelaar \emph{et al.}, \emph{lpSolve: Interface to Lp\_solve v.~5.5 to Solve Linear/Integer Programs}, R package. \url{https://CRAN.R-project.org/package=lpSolve}
 \end{thebibliography}
 
 \end{document}
